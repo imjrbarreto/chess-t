@@ -1,3 +1,4 @@
+import { StateMessage } from '../../components/ui/StateMessage';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { useNavigate } from 'react-router';
@@ -120,7 +121,7 @@ export function WorkspaceMembers({ workspace, active }: WorkspaceMembersProps) {
     }
 
     if (membersQuery.isPending) {
-        return <p role="status" className="text-sm text-muted">Cargando miembros...</p>;
+        return <StateMessage pending>Cargando miembros...</StateMessage>;
     }
 
     if (membersQuery.isError) {
@@ -173,7 +174,7 @@ export function WorkspaceMembers({ workspace, active }: WorkspaceMembersProps) {
             <Card>
                 <h2 className="text-lg font-semibold">Miembros del workspace</h2>
                 {members.length === 0 ? (
-                    <p className="mt-3 text-sm text-muted">No hay miembros en este workspace.</p>
+                    <StateMessage className="mt-3">No hay miembros en este workspace.</StateMessage>
                 ) : (
                     <ul role="list" className="mt-3 divide-y divide-border border-t border-border">
                         {members.map((member) => (

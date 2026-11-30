@@ -1,3 +1,4 @@
+import { StateMessage } from '../components/ui/StateMessage';
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
@@ -48,7 +49,7 @@ export function WorkspaceDetailPage() {
     }
 
     if (workspaceQuery.isPending) {
-        return <p>Cargando workspace...</p>;
+        return <StateMessage pending>Cargando workspace...</StateMessage>;
     }
 
     if (workspaceQuery.isError || !workspaceQuery.data) {
@@ -94,11 +95,11 @@ export function WorkspaceDetailPage() {
 
     return (
         <div className="@container mx-auto max-w-6xl space-y-6">
-            <Link to="/workspaces" className="inline-flex min-h-10 items-center rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+            <Link to="/workspaces" className="panel-link">
                 Volver a workspaces
             </Link>
 
-            <h1 className="text-3xl font-bold tracking-tight wrap-anywhere text-primary sm:text-4xl">
+            <h1 className="page-title">
                 {workspace.title}
             </h1>
 

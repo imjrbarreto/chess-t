@@ -62,8 +62,8 @@ function MoveList({ moves, ply, onSelect }: { moves: Move[]; ply: number; onSele
     if (!rows.length) return <p className="text-sm text-muted">Esta partida no tiene jugadas.</p>;
 
     return (
-        <div role="table" aria-label="Línea principal" className="min-w-0 overflow-hidden rounded-lg border border-border text-sm">
-            <div role="row" className="grid grid-cols-[3rem_repeat(2,minmax(0,1fr))] overflow-y-auto bg-background font-semibold [scrollbar-gutter:stable]">
+        <div role="table" aria-label="Línea principal" className="ui-table">
+            <div role="row" className="grid grid-cols-[3rem_repeat(2,minmax(0,1fr))] overflow-y-auto bg-paper font-mono text-xs font-semibold [scrollbar-gutter:stable]">
                 <span role="columnheader" className="py-2 text-center">N.º</span>
                 <span role="columnheader" className="px-3 py-2">Blancas</span>
                 <span role="columnheader" className="px-3 py-2">Negras</span>
@@ -137,7 +137,7 @@ function GamePlayback({ pgn, allowEngine = false }: ViewerProps) {
                                 )}
                             </div>
                         )}
-                        <div className="relative aspect-square w-full min-w-0 overflow-hidden rounded-md">
+                        <div className="relative aspect-square w-full min-w-0 overflow-hidden rounded-lg border border-ink">
                             <div className="absolute inset-0">
                                 <Chessboard options={{
                                     id: boardId,
@@ -145,8 +145,8 @@ function GamePlayback({ pgn, allowEngine = false }: ViewerProps) {
                                     boardOrientation: orientation,
                                     allowDragging: false,
                                     allowDrawingArrows: false,
-                                    lightSquareStyle: { backgroundColor: '#f4e7dc' },
-                                    darkSquareStyle: { backgroundColor: '#a56862' },
+                                    lightSquareStyle: { backgroundColor: 'var(--color-board-light)' },
+                                    darkSquareStyle: { backgroundColor: 'var(--color-board-dark)' },
                                 }} />
                             </div>
                         </div>

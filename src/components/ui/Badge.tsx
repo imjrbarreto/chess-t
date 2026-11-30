@@ -14,13 +14,13 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const variants = {
-    default: 'bg-gray-100 text-muted',
-    primary: 'bg-primary/10 text-primary',
-    success: 'bg-success/10 text-success',
-    warning: 'bg-amber-100 text-amber-800',
-    destructive: 'bg-destructive/10 text-destructive',
-    info: 'bg-blue-100 text-blue-800',
-    purple: 'bg-violet-100 text-violet-800',
+    default: 'bg-paper text-muted',
+    primary: 'bg-rose-paper text-primary',
+    success: 'bg-sage-paper text-success',
+    warning: 'bg-honey-paper text-warning',
+    destructive: 'bg-rose-paper text-destructive',
+    info: 'bg-blue-paper text-info',
+    purple: 'bg-lilac-paper text-purple',
 };
 
 export function Badge({
@@ -31,7 +31,7 @@ export function Badge({
 }: BadgeProps) {
     return (
         <span
-            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${variants[variant]} ${className}`}
+            className={`inline-flex items-center rounded-md px-2.5 py-1 font-mono text-xs font-semibold ${variants[variant]} ${className}`}
             {...props}
         >
             {children}

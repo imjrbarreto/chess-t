@@ -1,3 +1,4 @@
+import { StateMessage } from '../components/ui/StateMessage';
 import { isAxiosError } from 'axios';
 import { Link, useParams } from 'react-router';
 import { useGetWorkspaceTrainingSession } from '../api/generated/workspace-training-sessions/workspace-training-sessions';
@@ -9,13 +10,13 @@ import { trainingCategoryLabels, trainingCategoryVariants } from '../features/tr
 import { WorkspaceTrainingSessionExport } from '../features/workspaces/WorkspaceTrainingSessionExport';
 import { WorkspaceTrainingSessionResponses } from '../features/workspaces/WorkspaceTrainingSessionResponses';
 
-const backLinkClass = 'inline-flex min-h-10 items-center rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary';
+const backLinkClass = 'panel-link';
 
 function WorkspaceTrainingSession({ workspaceId, sessionId }: { workspaceId: number; sessionId: number }) {
     const sessionQuery = useGetWorkspaceTrainingSession(workspaceId, sessionId, { query: { retry: false } });
 
     if (sessionQuery.isPending) {
-        return <p role="status" className="text-sm text-muted">Cargando sesión...</p>;
+        return <StateMessage pending>Cargando sesión...</StateMessage>;
     }
 
     if (sessionQuery.isError) {
@@ -39,7 +40,7 @@ function WorkspaceTrainingSession({ workspaceId, sessionId }: { workspaceId: num
             <Card className="space-y-5">
                 <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,auto)] sm:items-start">
                     <div>
-                        <h1 className="text-3xl font-bold tracking-tight wrap-anywhere text-primary sm:text-4xl">{title}</h1>
+                        <h1 className="page-title">{title}</h1>
                         <Badge className="mt-3" variant={trainingCategoryVariants[category]}>
                             {trainingCategoryLabels[category]}
                         </Badge>

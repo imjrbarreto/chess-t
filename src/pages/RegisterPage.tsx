@@ -39,9 +39,9 @@ export function RegisterPage() {
     }
     return (
         <Card>
-            <h2 className="text-xl font-semibold">
+            <h1 className="page-title">
                 Crear cuenta
-            </h2>
+            </h1>
 
             <p className="mt-2 text-sm text-muted">
                 Comienza a gestionar tus entrenamientos.

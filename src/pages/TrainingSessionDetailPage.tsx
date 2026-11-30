@@ -1,3 +1,4 @@
+import { StateMessage } from '../components/ui/StateMessage';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -18,7 +19,7 @@ import { Card } from '../components/ui/Card';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EditableTrainingGames } from '../features/training-sessions/TrainingGames';
 import { TrainingSessionForm } from '../features/training-sessions/TrainingSessionForm';
-import { trainingCategoryLabels } from '../features/training-sessions/trainingSessionLabels';
+import { trainingCategoryLabels, trainingCategoryVariants } from '../features/training-sessions/trainingSessionLabels';
 
 function getStatus(error: unknown) {
     return isAxiosError(error) ? error.response?.status : undefined;
@@ -69,7 +70,7 @@ function TrainingSessionDetail({ id }: { id: number }) {
     }, [id, queryClient]);
 
     if (sessionQuery.isPending) {
-        return <p role="status" className="text-sm text-muted">Cargando sesión...</p>;
+        return <StateMessage pending>Cargando sesión...</StateMessage>;
     }
 
     if (sessionQuery.isError) {
@@ -101,10 +102,10 @@ function TrainingSessionDetail({ id }: { id: number }) {
             <Card className="space-y-5">
                 <div className="grid gap-5 @min-[48rem]:grid-cols-[minmax(0,1fr)_auto] @min-[48rem]:items-start">
                     <div className="min-w-0">
-                        <h1 className="text-3xl font-bold tracking-tight wrap-anywhere text-primary sm:text-4xl">
+                        <h1 className="page-title">
                             {session.title}
                         </h1>
-                        <Badge className="mt-3">{trainingCategoryLabels[session.category]}</Badge>
+                        <Badge className="mt-3" variant={trainingCategoryVariants[session.category]}>{trainingCategoryLabels[session.category]}</Badge>
                     </div>
 
                     <div className="grid gap-2 @min-[29rem]:flex @min-[29rem]:flex-wrap">
@@ -186,7 +187,7 @@ export function TrainingSessionDetailPage() {
 
     return (
         <div className="@container mx-auto max-w-6xl space-y-6">
-            <Link to="/training-sessions" className="inline-flex min-h-10 items-center rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+            <Link to="/training-sessions" className="panel-link">
                 Volver a sesiones
             </Link>
             {validId

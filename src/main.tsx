@@ -6,7 +6,9 @@ import { BrowserRouter } from 'react-router';
 import { AuthProvider } from './auth/AuthProvider';
 import App from './App.tsx';
 import './index.css';
-import '@fontsource-variable/inter';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-600.css';
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>

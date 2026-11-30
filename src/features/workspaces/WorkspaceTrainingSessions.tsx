@@ -1,3 +1,4 @@
+import { StateMessage } from '../../components/ui/StateMessage';
 import { useId, useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -49,7 +50,7 @@ export function WorkspaceTrainingSessions({ workspace }: { workspace: Workspace 
     });
 
     if (linkedQuery.isPending) {
-        return <p role="status" className="text-sm text-muted">Cargando sesiones vinculadas...</p>;
+        return <StateMessage pending>Cargando sesiones vinculadas...</StateMessage>;
     }
     if (linkedQuery.isError) {
         return (
@@ -87,7 +88,7 @@ export function WorkspaceTrainingSessions({ workspace }: { workspace: Workspace 
                 <Card>
                     <h2 className="text-lg font-semibold">Vincular una sesión propia</h2>
                     {ownQuery.isPending ? (
-                        <p role="status" className="mt-3 text-sm text-muted">Cargando tus sesiones propias...</p>
+                        <StateMessage pending className="mt-3">Cargando tus sesiones propias...</StateMessage>
                     ) : ownQuery.isError ? (
                         <Alert variant="destructive" className="mt-3">No se pudieron cargar tus sesiones propias.</Alert>
                     ) : available.length === 0 ? (
@@ -127,7 +128,7 @@ export function WorkspaceTrainingSessions({ workspace }: { workspace: Workspace 
             <Card>
                 <h2 className="text-lg font-semibold">Sesiones vinculadas</h2>
                 {linked.length === 0 ? (
-                    <p className="mt-3 text-sm text-muted">No hay sesiones vinculadas a este workspace.</p>
+                    <StateMessage className="mt-3">No hay sesiones vinculadas a este workspace.</StateMessage>
                 ) : (
                     <ul role="list" className="mt-3 divide-y divide-border border-t border-border">
                         {linked.map((session) => (

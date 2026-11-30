@@ -1,3 +1,4 @@
+import { StateMessage } from '../../components/ui/StateMessage';
 import { useId, useState } from 'react';
 import type { ReactNode, SubmitEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -50,7 +51,7 @@ export function TrainingGames({
             )}
 
             {games.length === 0 ? (
-                <p className="text-sm text-muted">Todavía no hay partidas.</p>
+                <StateMessage>Todavía no hay partidas.</StateMessage>
             ) : (
                 <ul className="space-y-3">
                     {games.map((game, index) => (
@@ -138,7 +139,7 @@ export function EditableTrainingGames({ sessionId, games }: { sessionId: number;
                         disabled={isPending}
                         aria-invalid={Boolean(pgnError)}
                         aria-describedby={pgnError ? `${inputId}-error` : undefined}
-                        className="w-full resize-y rounded-lg border border-border bg-surface px-3 py-2 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 aria-invalid:border-destructive"
+                        className="ui-field resize-y"
                         onChange={(event) => {
                             setPgn(event.target.value);
                             setValidationError(undefined);

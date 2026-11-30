@@ -1,3 +1,4 @@
+import { StateMessage } from '../components/ui/StateMessage';
 import { useListWorkspaces } from '../api/generated/workspaces/workspaces';
 import { Card } from '../components/ui/Card';
 import { Alert } from '../components/ui/Alert';
@@ -15,7 +16,7 @@ export function WorkspacesPage() {
     const [showCreateForm, setShowCreateForm] = useState(false);
 
     if (workspacesQuery.isPending) {
-        return <p>Cargando workspaces...</p>;
+        return <StateMessage pending>Cargando workspaces...</StateMessage>;
     }
 
     if (workspacesQuery.isError) {
@@ -29,7 +30,7 @@ export function WorkspacesPage() {
     return (
         <div className="@container mx-auto max-w-6xl space-y-6 sm:space-y-8">
             <header className="grid gap-4 sm:flex sm:items-center sm:justify-between">
-                <h1 className="text-3xl font-bold tracking-tight text-primary sm:text-4xl">
+                <h1 className="page-title">
                     Workspaces
                 </h1>
 
@@ -48,11 +49,7 @@ export function WorkspacesPage() {
             )}
 
             {workspaces.length === 0 ? (
-                <Card>
-                    <p className="text-muted">
-                        No tienes workspaces todavía.
-                    </p>
-                </Card>
+                <StateMessage>No tienes workspaces todavía.</StateMessage>
             ) : (
                 <div className="grid gap-4 @min-[34rem]:grid-cols-2 @min-[54rem]:grid-cols-3">
                     {workspaces.map((workspace) => (

@@ -1,3 +1,4 @@
+import { StateMessage } from '../../components/ui/StateMessage';
 import { useId, useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -61,7 +62,7 @@ function Responses({ workspaceId, sessionId }: { workspaceId: number; sessionId:
     }
 
     if (workspaceQuery.isPending || responsesQuery.isPending) {
-        return <p role="status" className="text-sm text-muted">Cargando respuestas...</p>;
+        return <StateMessage pending>Cargando respuestas...</StateMessage>;
     }
 
     const responses = responsesQuery.data.data;
@@ -104,7 +105,7 @@ function Responses({ workspaceId, sessionId }: { workspaceId: number; sessionId:
                         maxLength={maxContentLength}
                         disabled={submitResponse.isPending}
                         aria-describedby={`${id}-help${error ? ` ${id}-error` : ''}`}
-                        className="w-full resize-y rounded-lg border border-border bg-surface px-3 py-2 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        className="ui-field resize-y"
                     />
                 </div>
                 {error && <Alert id={`${id}-error`} variant="destructive">{error}</Alert>}
@@ -120,7 +121,7 @@ function Responses({ workspaceId, sessionId }: { workspaceId: number; sessionId:
     }
 
     if (responses.length === 0) {
-        return <p className="text-sm text-muted">Todavía no hay respuestas.</p>;
+        return <StateMessage>Todavía no hay respuestas.</StateMessage>;
     }
 
     return (

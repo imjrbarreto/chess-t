@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router';
+import { StateMessage } from '../components/ui/StateMessage';
+import { Link, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import {
@@ -16,7 +16,17 @@ import { trainingCategoryLabels, trainingCategoryVariants } from '../features/tr
 
 export function TrainingSessionsPage() {
     const queryClient = useQueryClient();
-    const [showCreateForm, setShowCreateForm] = useState(false);
+    const [searchParams, setSearchParams] = useSearchParams();
+    const showCreateForm = searchParams.get('crear') === '1';
+
+    function setShowCreateForm(open: boolean) {
+        setSearchParams(params => {
+            const next = new URLSearchParams(params);
+            if (open) next.set('crear', '1');
+            else next.delete('crear');
+            return next;
+        }, { replace: true });
+    }
     const sessionsQuery = useListTrainingSessions({ query: { retry: false } });
     const createSession = useCreateTrainingSession({
         mutation: {
@@ -28,7 +38,7 @@ export function TrainingSessionsPage() {
     return (
         <div className="@container mx-auto max-w-6xl space-y-6 sm:space-y-8">
             <header className="grid gap-4 @min-[34rem]:flex @min-[34rem]:items-center @min-[34rem]:justify-between">
-                <h1 className="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Sesiones de entrenamiento</h1>
+                <h1 className="page-title">Sesiones de entrenamiento</h1>
                 {sessionsQuery.isSuccess && !showCreateForm && (
                     <Button className="flex shrink-0 items-center justify-center gap-2" onClick={() => setShowCreateForm(true)}>
                         <Plus size={18} aria-hidden="true" />
@@ -37,7 +47,7 @@ export function TrainingSessionsPage() {
                 )}
             </header>
 
-            {showCreateForm && (
+            {sessionsQuery.isSuccess && showCreateForm && (
                 <TrainingSessionForm
                     onSave={(data) => createSession.mutate({ data }, {
                         onSuccess: () => setShowCreateForm(false),
@@ -51,13 +61,11 @@ export function TrainingSessionsPage() {
                 />
             )}
 
-            {sessionsQuery.isPending && <p role="status" className="text-sm text-muted">Cargando sesiones...</p>}
+            {sessionsQuery.isPending && <StateMessage pending>Cargando sesiones...</StateMessage>}
             {sessionsQuery.isError && <Alert variant="destructive">No se pudieron cargar las sesiones.</Alert>}
             {sessionsQuery.isSuccess && (
                 sessions.length === 0 ? (
-                    <Card>
-                        <p className="text-muted">Todavía no tienes sesiones de entrenamiento.</p>
-                    </Card>
+                    <StateMessage>Todavía no tienes sesiones de entrenamiento.</StateMessage>
                 ) : (
                     <ul role="list" className="grid gap-4 @min-[34rem]:grid-cols-2 @min-[54rem]:grid-cols-3">
                         {sessions.map((session) => (

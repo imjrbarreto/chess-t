@@ -46,7 +46,7 @@ test('restores an existing authenticated session', async () => {
     renderProtectedPage();
 
     expect(
-        await screen.findByRole('heading', { name: 'Dashboard' })
+        await screen.findByRole('heading', { name: /^Hola, / })
     ).toBeInTheDocument();
 });
 
@@ -73,14 +73,14 @@ test('does not display private content while checking the session', async () => 
 
     try {
         expect(
-            screen.queryByRole('heading', { name: 'Dashboard' })
+            screen.queryByRole('heading', { name: /^Hola, / })
         ).not.toBeInTheDocument();
     } finally {
         finishRequest();
     }
 
     expect(
-        await screen.findByRole('heading', { name: 'Dashboard' })
+        await screen.findByRole('heading', { name: /^Hola, / })
     ).toBeInTheDocument();
 });
 
@@ -124,7 +124,7 @@ test('preserves the session after a network error and allows retrying', async ()
     ).toBe('test-token');
 
     expect(
-        screen.queryByRole('heading', { name: 'Dashboard' })
+        screen.queryByRole('heading', { name: /^Hola, / })
     ).not.toBeInTheDocument();
 
     server.use(
@@ -138,7 +138,7 @@ test('preserves the session after a network error and allows retrying', async ()
     await user.click(retryButton);
 
     expect(
-        await screen.findByRole('heading', { name: 'Dashboard' })
+        await screen.findByRole('heading', { name: /^Hola, / })
     ).toBeInTheDocument();
 });
 
@@ -155,7 +155,7 @@ test('clears private cached data when the session changes', async () => {
 
     const { queryClient } = renderProtectedPage();
 
-    await screen.findByRole('heading', { name: 'Dashboard' });
+    await screen.findByRole('heading', { name: /^Hola, / });
 
     const privateKey = getListWorkspacesQueryKey();
 
@@ -171,5 +171,5 @@ test('clears private cached data when the session changes', async () => {
         queryClient.getQueryData(privateKey)
     ).toBeUndefined();
 
-    await screen.findByRole('heading', { name: 'Dashboard' });
+    await screen.findByRole('heading', { name: /^Hola, / });
 });

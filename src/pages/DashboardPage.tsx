@@ -1,115 +1,141 @@
-import { Activity, ClipboardList, FolderKanban } from 'lucide-react';
+import { Activity, ArrowRight, CalendarDays, Layers, Plus } from 'lucide-react';
+import { Link } from 'react-router';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Alert } from '../components/ui/Alert';
+import { StateMessage } from '../components/ui/StateMessage';
 import { useAuth } from '../auth/useAuth';
 import { useListWorkspaces } from '../api/generated/workspaces/workspaces';
 import { useListTrainingSessions } from '../api/generated/training-sessions/training-sessions';
-import {
-    workspaceStatuses,
-    workspaceRoles,
-} from '../features/workspaces/workspaceLabels';
+import { trainingCategoryLabels, trainingCategoryVariants } from '../features/training-sessions/trainingSessionLabels';
+import { workspaceStatuses, workspaceRoles } from '../features/workspaces/workspaceLabels';
 
 export function DashboardPage() {
     const { user } = useAuth();
-
     const workspacesQuery = useListWorkspaces();
     const sessionsQuery = useListTrainingSessions();
 
     const workspaces = workspacesQuery.data?.data ?? [];
     const sessions = sessionsQuery.data?.data ?? [];
 
-    const activeWorkspaces = workspaces.filter(
-        workspace => workspace.status === 'active'
-    );
-
-    if (workspacesQuery.isPending || sessionsQuery.isPending) {
-        return <p>Cargando dashboard...</p>;
-    }
-
-    if (workspacesQuery.isError || sessionsQuery.isError) {
-        return (
-            <Alert variant="destructive">
-                No se pudo cargar el dashboard.
-            </Alert>
-        );
-    }
-
     const statistics = [
-        { label: 'Workspaces', value: workspaces.length, Icon: FolderKanban },
-        { label: 'Workspaces activos', value: activeWorkspaces.length, Icon: Activity },
-        { label: 'Sesiones propias', value: sessions.length, Icon: ClipboardList },
+        { label: 'Espacios', value: workspaces.length, Icon: Layers, tone: 'bg-sage-paper text-success' },
+        { label: 'Espacios activos', value: workspaces.filter(workspace => workspace.status === 'active').length, Icon: Activity, tone: 'bg-honey-paper text-warning' },
+        { label: 'Sesiones propias', value: sessions.length, Icon: CalendarDays, tone: 'bg-lilac-paper text-purple' },
     ];
 
     return (
-        <div className="@container mx-auto max-w-6xl space-y-6 sm:space-y-8">
-            <header>
-                <h1 className="text-3xl font-bold tracking-tight text-primary sm:text-4xl">
-                    Dashboard
-                </h1>
+        <div className="@container mx-auto max-w-7xl space-y-5 sm:space-y-6">
+            <div className="relative isolate flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-3 sm:py-5">
+                <div aria-hidden="true" className="paper-grid pointer-events-none absolute inset-y-0 right-0 -z-10 w-3/5 max-w-md rounded-lg [mask-image:linear-gradient(to_right,transparent,black)]" />
+                <div className="min-w-0">
+                    <p className="mb-1 font-mono text-xs font-semibold tracking-wider text-primary uppercase sm:text-sm">Cuaderno de entrenamiento</p>
+                    <h1 className="text-4xl leading-tight font-bold tracking-tight wrap-anywhere sm:text-5xl">
+                        {user?.name ? `Hola, ${user.name}` : 'Inicio'}
+                    </h1>
+                </div>
+                {sessionsQuery.isSuccess && (
+                    <Link to="/training-sessions?crear=1" className="ui-button ui-button--primary">
+                        <Plus size={19} aria-hidden="true" />
+                        Nueva sesión
+                    </Link>
+                )}
+            </div>
 
-                <p className="mt-2 text-muted">
-                    Bienvenido, {user?.name}
-                </p>
-            </header>
+            {(workspacesQuery.isError || sessionsQuery.isError) && (
+                <Alert variant="destructive">No se pudo cargar el dashboard.</Alert>
+            )}
 
-            <dl className="grid gap-4 @min-[36rem]:grid-cols-3">
-                {statistics.map(({ label, value, Icon }) => (
-                    <Card key={label} className="flex flex-col justify-between gap-3">
-                        <dt className="flex items-center gap-3 text-sm leading-snug font-medium text-muted @min-[36rem]:flex-col @min-[36rem]:items-start @min-[56rem]:flex-row @min-[56rem]:items-center">
-                            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                                <Icon size={20} aria-hidden="true" />
-                            </span>
-                            {label}
-                        </dt>
+            {(workspacesQuery.isPending || sessionsQuery.isPending) && (
+                <StateMessage pending>Cargando dashboard...</StateMessage>
+            )}
 
-                        <dd className="text-3xl leading-none font-semibold tabular-nums">
-                            {value}
-                        </dd>
-                    </Card>
-                ))}
-            </dl>
+            {workspacesQuery.isSuccess && sessionsQuery.isSuccess && (
+                <>
+                    <dl className="grid gap-3 @min-[33rem]:grid-cols-3 sm:gap-4">
+                        {statistics.map(({ label, value, Icon, tone }) => (
+                            <Card key={label} className="relative grid grid-cols-[minmax(0,1fr)] gap-1 py-4 pr-3 pl-[4.5rem] sm:pl-20">
+                                <dt className="row-start-2 text-sm font-semibold text-muted">
+                                    <span aria-hidden="true" className={`absolute top-1/2 left-3 grid size-11 -translate-y-1/2 place-items-center rounded-lg sm:left-4 sm:size-12 ${tone}`}>
+                                        <Icon size={23} />
+                                    </span>
+                                    {label}
+                                </dt>
+                                <dd className="row-start-1 font-mono text-3xl leading-none font-semibold tabular-nums">{value}</dd>
+                            </Card>
+                        ))}
+                    </dl>
 
-            <section aria-labelledby="dashboard-workspaces">
-                <Card>
-                    <h2 id="dashboard-workspaces" className="text-xl font-semibold tracking-tight">
-                        Workspaces accesibles
-                    </h2>
+                    <div className="grid items-start gap-5 @min-[52rem]:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+                        <section aria-labelledby="dashboard-sessions">
+                            <Card>
+                                <h2 id="dashboard-sessions" className="panel-title border-b border-border pb-3">
+                                    <CalendarDays className="size-6 shrink-0 text-primary" aria-hidden="true" />
+                                    Mis sesiones
+                                </h2>
 
-                    {workspaces.length === 0 ? (
-                        <p className="mt-4 text-sm text-muted">
-                            Todavía no tienes acceso a ningún workspace.
-                        </p>
-                    ) : (
-                        <ul role="list" className="mt-4 divide-y divide-border border-t border-border">
-                            {workspaces.slice(0, 5).map((workspace) => {
-                                const status = workspaceStatuses[workspace.status];
+                                {sessions.length === 0 ? (
+                                    <StateMessage className="mt-4">Todavía no tienes sesiones de entrenamiento.</StateMessage>
+                                ) : (
+                                    <ul role="list" className="divide-y divide-border">
+                                        {sessions.slice(0, 5).map(session => (
+                                            <li key={session.id} className="flex flex-wrap items-center justify-between gap-2 py-3.5">
+                                                <Link to={`/training-sessions/${session.id}`} className="min-w-0 font-bold wrap-anywhere hover:text-primary hover:underline">
+                                                    {session.title}
+                                                </Link>
+                                                <Badge variant={trainingCategoryVariants[session.category]}>{trainingCategoryLabels[session.category]}</Badge>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
 
-                                return (
-                                    <li
-                                        key={workspace.id}
-                                        className="grid gap-2 py-3 last:pb-0 @min-[32rem]:grid-cols-[minmax(0,1fr)_15rem] @min-[32rem]:items-center @min-[32rem]:gap-4"
-                                    >
-                                        <span className="wrap-anywhere text-sm font-medium">
-                                            {workspace.title}
-                                        </span>
+                                <Link className="panel-link mt-2" to="/training-sessions">
+                                    Ver sesiones <ArrowRight size={16} aria-hidden="true" />
+                                </Link>
+                            </Card>
+                        </section>
+                        <section aria-labelledby="dashboard-workspaces">
+                            <Card>
+                                <h2 id="dashboard-workspaces" className="panel-title border-b border-border pb-3">
+                                    <Layers className="size-6 shrink-0 text-primary" aria-hidden="true" />
+                                    Espacios accesibles
+                                </h2>
 
-                                        <div className="flex flex-wrap gap-2 @min-[32rem]:grid @min-[32rem]:grid-cols-2 @min-[32rem]:justify-items-start">
-                                            <Badge variant={status.variant}>
-                                                {status.label}
-                                            </Badge>
+                                {workspaces.length === 0 ? (
+                                    <StateMessage className="mt-4">Todavía no tienes acceso a ningún espacio.</StateMessage>
+                                ) : (
+                                    <ul role="list" className="divide-y divide-border">
+                                        {workspaces.slice(0, 5).map(workspace => {
+                                            const status = workspaceStatuses[workspace.status];
 
-                                            <Badge>
-                                                {workspaceRoles[workspace.role]}
-                                            </Badge>
-                                        </div>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    )}
-                </Card>
-            </section>
+                                            return (
+                                                <li key={workspace.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 py-3">
+                                                    <span className="grid size-9 place-items-center rounded-lg bg-paper text-primary">
+                                                        <Layers size={17} aria-hidden="true" />
+                                                    </span>
+                                                    <div className="min-w-0">
+                                                        <Link to={`/workspaces/${workspace.id}`} className="font-bold wrap-anywhere hover:text-primary hover:underline">
+                                                            {workspace.title}
+                                                        </Link>
+                                                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                                                            <Badge variant={status.variant}>{status.label}</Badge>
+                                                            <Badge>{workspaceRoles[workspace.role]}</Badge>
+                                                        </div>
+                                                    </div>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                )}
+
+                                <Link className="panel-link mt-2" to="/workspaces">
+                                    Ver espacios <ArrowRight size={16} aria-hidden="true" />
+                                </Link>
+                            </Card>
+                        </section>
+                    </div>
+                </>
+            )}
         </div>
     );
 }

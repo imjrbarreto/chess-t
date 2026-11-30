@@ -54,7 +54,8 @@ test('revokes the Bearer token, cancels private requests and protects the dashbo
 
     const user = userEvent.setup();
     const { queryClient } = renderDashboard();
-    const logout = await screen.findByRole('button', { name: 'Cerrar sesión' });
+    await user.click(await screen.findByRole('button', { name: 'Menú de usuario' }));
+    const logout = screen.getByRole('button', { name: 'Cerrar sesión' });
     const privateKey = getListWorkspacesQueryKey();
     const pendingKey = getGetWorkspaceQueryKey(1);
     const publicKey = getHealthCheckQueryKey();
@@ -93,7 +94,7 @@ test('revokes the Bearer token, cancels private requests and protects the dashbo
 
     await user.click(screen.getByRole('link', { name: 'Volver al Dashboard' }));
     expect(screen.getByLabelText('Ruta actual')).toHaveTextContent(/^\/login$/);
-    expect(screen.queryByRole('heading', { name: 'Dashboard' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Hola, Test User' })).not.toBeInTheDocument();
 });
 
 test('keeps the session after a network error and allows retrying logout', async () => {
@@ -101,7 +102,8 @@ test('keeps the session after a network error and allows retrying logout', async
 
     const user = userEvent.setup();
     const { queryClient } = renderDashboard();
-    const logout = await screen.findByRole('button', { name: 'Cerrar sesión' });
+    await user.click(await screen.findByRole('button', { name: 'Menú de usuario' }));
+    const logout = screen.getByRole('button', { name: 'Cerrar sesión' });
     const privateKey = getListWorkspacesQueryKey();
     queryClient.setQueryData(privateKey, { data: [] });
 
@@ -127,7 +129,8 @@ test('cleans up the session when logout reports an already invalid token', async
 
     const user = userEvent.setup();
     const { queryClient } = renderDashboard();
-    const logout = await screen.findByRole('button', { name: 'Cerrar sesión' });
+    await user.click(await screen.findByRole('button', { name: 'Menú de usuario' }));
+    const logout = screen.getByRole('button', { name: 'Cerrar sesión' });
     const privateKey = getListWorkspacesQueryKey();
     queryClient.setQueryData(privateKey, { data: [] });
 
@@ -145,7 +148,7 @@ test('cleans up the session when logout reports an already invalid token', async
     await user.type(screen.getByLabelText('Contraseña'), 'password123');
     await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
-    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Hola, Test User' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
@@ -175,22 +178,19 @@ test('displays statistics for all data and lists up to five accessible workspace
 
     renderDashboard();
 
-    expect(await screen.findByText('Bienvenido, Test User'))
+    expect(await screen.findByText('Hola, Test User'))
         .toBeInTheDocument();
 
-    expect(
-        within(screen.getByRole('main'))
-            .getByText('Workspaces').parentElement
-    )
-        .toHaveTextContent('6');
+    const workspaceMetric = await within(screen.getByRole('main')).findByText('Espacios');
+    expect(workspaceMetric.parentElement).toHaveTextContent('6');
 
-    expect(screen.getByText('Workspaces activos').parentElement)
+    expect(screen.getByText('Espacios activos').parentElement)
         .toHaveTextContent('3');
 
     expect(screen.getByText('Sesiones propias').parentElement)
         .toHaveTextContent('1');
 
-    const section = screen.getByRole('region', { name: 'Workspaces accesibles' });
+    const section = screen.getByRole('region', { name: 'Espacios accesibles' });
     const rows = within(section).getAllByRole('listitem');
     expect(rows).toHaveLength(5);
     expect(rows[0]).toHaveTextContent(/Road to GM.*Activo.*Propietario/);
@@ -199,27 +199,34 @@ test('displays statistics for all data and lists up to five accessible workspace
     expect(rows[3]).toHaveTextContent(/Openings.*Archivado.*Estudiante/);
     expect(rows[4]).toHaveTextContent(/Endgames.*Pausado.*Observador/);
     expect(within(section).queryByText('Tactics')).not.toBeInTheDocument();
+    expect(within(section).getByRole('link', { name: 'Road to GM' })).toHaveAttribute('href', '/workspaces/1');
+
+    const sessions = screen.getByRole('region', { name: 'Mis sesiones' });
+    expect(within(sessions).getByRole('link', { name: 'Calculation' })).toHaveAttribute('href', '/training-sessions/1');
+    expect(within(sessions).getByText('Táctica')).toBeInTheDocument();
+
+    await userEvent.setup().click(screen.getByRole('link', { name: 'Nueva sesión' }));
+    expect(await screen.findByRole('heading', { name: 'Nueva sesión' })).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.getByRole('button', { name: 'Crear sesión' })).toBeInTheDocument();
 });
 
 test('displays zero statistics when no data exists', async () => {
     renderDashboard();
 
-    await screen.findByText('Bienvenido, Test User');
+    await screen.findByText('Hola, Test User');
 
-    expect(
-        within(screen.getByRole('main'))
-            .getByText('Workspaces').parentElement
-    )
-        .toHaveTextContent('0');
+    const workspaceMetric = await within(screen.getByRole('main')).findByText('Espacios');
+    expect(workspaceMetric.parentElement).toHaveTextContent('0');
 
-    expect(screen.getByText('Workspaces activos').parentElement)
+    expect(screen.getByText('Espacios activos').parentElement)
         .toHaveTextContent('0');
 
     expect(screen.getByText('Sesiones propias').parentElement)
         .toHaveTextContent('0');
 
-    const section = screen.getByRole('region', { name: 'Workspaces accesibles' });
-    expect(within(section).getByText('Todavía no tienes acceso a ningún workspace.'))
+    const section = screen.getByRole('region', { name: 'Espacios accesibles' });
+    expect(within(section).getByText('Todavía no tienes acceso a ningún espacio.'))
         .toBeInTheDocument();
     expect(within(section).queryByRole('list')).not.toBeInTheDocument();
 });
@@ -263,6 +270,6 @@ test('displays a loading state while fetching dashboard data', async () => {
     }
 
     expect(
-        await screen.findByText('Bienvenido, Test User')
+        await screen.findByText('Hola, Test User')
     ).toBeInTheDocument();
 });
