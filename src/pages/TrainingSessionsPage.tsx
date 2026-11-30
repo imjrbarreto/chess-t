@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { StateMessage } from '../components/ui/StateMessage';
 import { Link, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -12,12 +12,15 @@ import { Alert } from '../components/ui/Alert';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { TrainingSessionFilters } from '../features/training-sessions/TrainingSessionFilters';
 import { TrainingSessionForm } from '../features/training-sessions/TrainingSessionForm';
 import { trainingCategoryLabels, trainingCategoryVariants } from '../features/training-sessions/trainingSessionLabels';
 
 export function TrainingSessionsPage() {
     const createButtonRef = useRef<HTMLButtonElement>(null);
     const queryClient = useQueryClient();
+    const [search, setSearch] = useState('');
+    const [category, setCategory] = useState('');
     const [searchParams, setSearchParams] = useSearchParams();
     const showCreateForm = searchParams.get('crear') === '1';
 
@@ -36,15 +39,20 @@ export function TrainingSessionsPage() {
         },
     });
     const sessions = sessionsQuery.data?.data ?? [];
+    const normalizedSearch = search.trim().toLocaleLowerCase('es');
+    const filteredSessions = sessions.filter(session =>
+        (!category || session.category === category) &&
+        session.title.toLocaleLowerCase('es').includes(normalizedSearch),
+    );
 
     return (
         <div className="@container mx-auto max-w-6xl space-y-6 sm:space-y-8">
             <header className="grid gap-4 @min-[34rem]:flex @min-[34rem]:items-center @min-[34rem]:justify-between">
-                <h1 className="page-title">Sesiones de entrenamiento</h1>
+                <h1 className="page-title">Estudios</h1>
                 {sessionsQuery.isSuccess && (
                     <Button ref={createButtonRef} className="flex shrink-0 items-center justify-center gap-2" onClick={() => setShowCreateForm(true)}>
                         <Plus size={18} aria-hidden="true" />
-                        Crear sesión
+                        Crear estudio
                     </Button>
                 )}
             </header>
@@ -64,14 +72,22 @@ export function TrainingSessionsPage() {
                 />
             )}
 
-            {sessionsQuery.isPending && <StateMessage pending>Cargando sesiones...</StateMessage>}
-            {sessionsQuery.isError && <Alert variant="destructive">No se pudieron cargar las sesiones.</Alert>}
+            {sessionsQuery.isPending && <StateMessage pending>Cargando estudios...</StateMessage>}
+            {sessionsQuery.isError && <Alert variant="destructive">No se pudieron cargar los estudios.</Alert>}
+            {sessionsQuery.isSuccess && (
+                <div className="grid gap-3 @min-[34rem]:grid-cols-2">
+                    <TrainingSessionFilters search={search} category={category} onSearchChange={setSearch} onCategoryChange={setCategory} />
+                </div>
+            )}
+
             {sessionsQuery.isSuccess && (
                 sessions.length === 0 ? (
-                    <StateMessage>Todavía no tienes sesiones de entrenamiento.</StateMessage>
+                    <StateMessage>Todavía no tienes estudios.</StateMessage>
+                ) : filteredSessions.length === 0 ? (
+                    <StateMessage>No hay estudios que coincidan con los filtros.</StateMessage>
                 ) : (
                     <ul role="list" className="grid gap-4 @min-[34rem]:grid-cols-2 @min-[54rem]:grid-cols-3">
-                        {sessions.map((session) => (
+                        {filteredSessions.map((session) => (
                             <li key={session.id} className="min-w-0">
                                 <Card className="flex h-full flex-col items-start justify-between gap-4">
                                     <h2 className="text-lg font-semibold wrap-anywhere">

@@ -9,8 +9,8 @@ import { Dropdown } from '../components/ui/Dropdown';
 
 const navigation = [
     { to: '/dashboard', label: 'Inicio', Icon: House },
-    { to: '/workspaces', label: 'Espacios', Icon: Layers },
-    { to: '/training-sessions', label: 'Sesiones de entrenamiento', shortLabel: 'Sesiones', Icon: CalendarDays },
+    { to: '/workspaces', label: 'Aulas', Icon: Layers },
+    { to: '/training-sessions', label: 'Estudios', Icon: CalendarDays },
 ];
 
 export function AppLayout() {
@@ -66,10 +66,10 @@ export function AppLayout() {
                 </Link>
 
                 <nav aria-label="Navegación superior" className="hidden items-center gap-2 px-5 lg:flex">
-                    {navigation.map(({ to, label, shortLabel, Icon }) => (
+                    {navigation.map(({ to, label, Icon }) => (
                         <NavLink key={to} to={to} className="ui-nav-link" onClick={handleNavigate}>
                             <Icon size={18} aria-hidden="true" />
-                            {shortLabel ?? label}
+                            {label}
                         </NavLink>
                     ))}
                 </nav>
@@ -101,10 +101,10 @@ export function AppLayout() {
 
             {study && (
                 <nav id="study-navigation" aria-label="Navegación de estudio" hidden={!menuOpen} className="border-b border-ink bg-surface p-3 lg:hidden">
-                    {navigation.map(({ to, label, shortLabel, Icon }) => (
+                    {navigation.map(({ to, label, Icon }) => (
                         <NavLink key={to} to={to} className="ui-nav-link" onClick={handleNavigate}>
                             <Icon size={18} aria-hidden="true" />
-                            {shortLabel ?? label}
+                            {label}
                         </NavLink>
                     ))}
                 </nav>

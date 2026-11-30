@@ -73,7 +73,7 @@ export function WorkspaceTrainingSessionExport({ workspaceId, sessionId }: { wor
             setError(status === 403
                 ? 'No tienes permiso para descargar el PDF.'
                 : status === 404
-                    ? 'No se encontró la sesión para exportar.'
+                    ? 'No se encontró el estudio para exportar.'
                     : 'No se pudo descargar el PDF.');
         } finally {
             request.current = null;

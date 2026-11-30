@@ -68,7 +68,7 @@ function TrainingSessionDetail({ id }: { id: number }) {
     }, [id, queryClient]);
 
     if (sessionQuery.isPending) {
-        return <StateMessage pending>Cargando sesión...</StateMessage>;
+        return <StateMessage pending>Cargando estudio...</StateMessage>;
     }
 
     if (sessionQuery.isError) {
@@ -76,10 +76,10 @@ function TrainingSessionDetail({ id }: { id: number }) {
         return (
             <Alert variant="destructive">
                 {status === 403
-                    ? 'No tienes permiso para ver esta sesión.'
+                    ? 'No tienes permiso para ver este estudio.'
                     : status === 404
-                        ? 'La sesión no existe.'
-                        : 'No se pudo cargar la sesión.'}
+                        ? 'El estudio no existe.'
+                        : 'No se pudo cargar el estudio.'}
             </Alert>
         );
     }
@@ -88,18 +88,18 @@ function TrainingSessionDetail({ id }: { id: number }) {
     const deleteStatus = getStatus(deleteSession.error);
     const deleteError = deleteSession.isError
         ? deleteStatus === 409
-            ? 'La sesión está vinculada a un workspace o tiene respuestas.'
+            ? 'El estudio está vinculado a un aula o tiene respuestas.'
             : deleteStatus === 403
-                ? 'No tienes permiso para eliminar esta sesión.'
-                : 'No se pudo eliminar la sesión.'
+                ? 'No tienes permiso para eliminar este estudio.'
+                : 'No se pudo eliminar el estudio.'
         : undefined;
 
     return (
         <>
             <StudyHeader session={session} actions={
-                <ActionMenu label="Acciones de la sesión" actions={[
-                    { label: 'Editar sesión', Icon: Pencil, run: () => setShowEditForm(true) },
-                    { label: 'Eliminar sesión', Icon: Trash2, destructive: true, disabled: updateSession.isPending, run: () => setShowDeleteDialog(true) },
+                <ActionMenu label="Acciones del estudio" actions={[
+                    { label: 'Editar estudio', Icon: Pencil, run: () => setShowEditForm(true) },
+                    { label: 'Eliminar estudio', Icon: Trash2, destructive: true, disabled: updateSession.isPending, run: () => setShowDeleteDialog(true) },
                 ]} />
             } />
 
@@ -122,7 +122,7 @@ function TrainingSessionDetail({ id }: { id: number }) {
 
             {showDeleteDialog && (
                 <ConfirmDialog
-                    title="Eliminar sesión"
+                    title="Eliminar estudio"
                     description="Esta acción no se puede deshacer."
                     onConfirm={() => deleteSession.mutate({ trainingSession: id }, {
                         onSuccess: () => {
@@ -150,11 +150,11 @@ export function TrainingSessionDetailPage() {
     return (
         <div className="@container mx-auto max-w-[110rem] space-y-3">
             <Link to="/training-sessions" className="panel-link">
-                Volver a sesiones
+                Volver a estudios
             </Link>
             {validId
                 ? <TrainingSessionDetail key={sessionId} id={sessionId} />
-                : <Alert variant="destructive">Sesión inválida.</Alert>}
+                : <Alert variant="destructive">Estudio inválido.</Alert>}
         </div>
     );
 }

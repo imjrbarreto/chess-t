@@ -22,7 +22,7 @@ function getSubmissionError(error: unknown) {
     if (isAxiosError<ValidationError>(error)) {
         switch (error.response?.status) {
             case 403: return 'No tienes permiso para enviar una respuesta.';
-            case 404: return 'No se encontró la sesión en este workspace.';
+            case 404: return 'No se encontró el estudio en esta aula.';
             case 422: return error.response.data?.errors?.content?.[0] ?? 'Revisa el contenido de tu respuesta.';
         }
     }
@@ -53,14 +53,14 @@ function Responses({ workspaceId, sessionId, headingRef }: { workspaceId: number
                 {status === 403
                     ? 'No tienes permiso para ver las respuestas.'
                     : status === 404
-                        ? 'No se encontraron las respuestas de esta sesión.'
+                        ? 'No se encontraron las respuestas de este estudio.'
                         : 'No se pudieron cargar las respuestas.'}
             </Alert>
         );
     }
 
     if (workspaceQuery.isError) {
-        return <Alert variant="destructive">No se pudieron verificar tus permisos en el workspace.</Alert>;
+        return <Alert variant="destructive">No se pudieron verificar tus permisos en el aula.</Alert>;
     }
 
     if (workspaceQuery.isPending || responsesQuery.isPending) {

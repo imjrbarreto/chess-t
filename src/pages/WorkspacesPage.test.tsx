@@ -27,7 +27,8 @@ beforeEach(() => {
 
 afterEach(() => setAccessToken(null));
 
-test('displays accessible workspaces', async () => {
+test('displays accessible classrooms and filters by each status', async () => {
+    const user = userEvent.setup();
     server.use(
         http.get(`${apiUrl}/workspaces`, () =>
             HttpResponse.json({
@@ -57,17 +58,31 @@ test('displays accessible workspaces', async () => {
     expect(screen.getByText('Advanced Group'))
         .toBeInTheDocument();
     
-    expect(screen.getByText('Activo')).toBeInTheDocument();
-    expect(screen.getByText('Pausado')).toBeInTheDocument();
+    expect(screen.getByText('Activa')).toBeInTheDocument();
+    expect(screen.getByText('Pausada')).toBeInTheDocument();
     expect(screen.getByText('Propietario')).toBeInTheDocument();
     expect(screen.getByText('Entrenador')).toBeInTheDocument();
+
+    const filter = screen.getByRole('combobox', { name: 'Filtrar aulas por estado' });
+    expect(filter).toHaveValue('');
+    await user.selectOptions(filter, screen.getByRole('option', { name: 'Activas' }));
+    expect(screen.getByText('Road to GM')).toBeInTheDocument();
+    expect(screen.queryByText('Advanced Group')).not.toBeInTheDocument();
+    await user.selectOptions(filter, screen.getByRole('option', { name: 'Pausadas' }));
+    expect(screen.getByText('Advanced Group')).toBeInTheDocument();
+    expect(screen.queryByText('Road to GM')).not.toBeInTheDocument();
+    await user.selectOptions(filter, screen.getByRole('option', { name: 'Archivadas' }));
+    expect(screen.getByText('No hay aulas con el estado seleccionado.')).toBeInTheDocument();
+    await user.selectOptions(filter, screen.getByRole('option', { name: 'Todas' }));
+    expect(screen.getByText('Road to GM')).toBeInTheDocument();
+    expect(screen.getByText('Advanced Group')).toBeInTheDocument();
 });
 
 test('displays an empty state when no workspaces exist', async () => {
     renderWithProviders(<App />, '/workspaces');
 
     expect(
-        await screen.findByText('No tienes workspaces todavía.')
+        await screen.findByText('Todavía no tienes aulas.')
     ).toBeInTheDocument();
 });
 
@@ -81,7 +96,7 @@ test('displays an error when workspaces cannot be loaded', async () => {
     renderWithProviders(<App />, '/workspaces');
 
     expect(await screen.findByRole('alert'))
-        .toHaveTextContent('No se pudieron cargar los workspaces.');
+        .toHaveTextContent('No se pudieron cargar las aulas.');
 });
 
 test('displays a button to create a workspace', async () => {
@@ -89,7 +104,7 @@ test('displays a button to create a workspace', async () => {
 
     expect(
         await screen.findByRole('button', {
-            name: 'Crear workspace',
+            name: 'Crear aula',
         })
     ).toBeInTheDocument();
 });
@@ -101,11 +116,11 @@ test('opens the workspace creation form', async () => {
 
     await user.click(
         await screen.findByRole('button', {
-            name: 'Crear workspace',
+            name: 'Crear aula',
         })
     );
 
-    expect(screen.getByLabelText('Nombre del workspace'))
+    expect(screen.getByLabelText('Nombre del aula'))
         .toBeInTheDocument();
 
     expect(screen.getByRole('button', { name: 'Guardar' }))
@@ -119,7 +134,7 @@ test('closes workspace creation with Cancel, Escape or the close button and rest
     const user = userEvent.setup();
     renderWithProviders(<App />, '/workspaces');
 
-    const trigger = await screen.findByRole('button', { name: 'Crear workspace' });
+    const trigger = await screen.findByRole('button', { name: 'Crear aula' });
     const closeActions = [
         () => user.keyboard('{Escape}'),
         () => user.click(screen.getByRole('button', { name: 'Cancelar' })),
@@ -128,8 +143,8 @@ test('closes workspace creation with Cancel, Escape or the close button and rest
 
     for (const close of closeActions) {
         await user.click(trigger);
-        expect(screen.getByRole('dialog', { name: 'Nuevo workspace' })).toBeInTheDocument();
-        const field = screen.getByLabelText('Nombre del workspace');
+        expect(screen.getByRole('dialog', { name: 'Nueva aula' })).toBeInTheDocument();
+        const field = screen.getByLabelText('Nombre del aula');
         expect(field).toHaveFocus();
         expect(field).toHaveValue('');
         await user.type(field, 'Borrador');
@@ -176,12 +191,12 @@ test('creates a workspace and updates the workspace list', async () => {
 
     await user.click(
         await screen.findByRole('button', {
-            name: 'Crear workspace',
+            name: 'Crear aula',
         })
     );
 
     await user.type(
-        screen.getByLabelText('Nombre del workspace'),
+        screen.getByLabelText('Nombre del aula'),
         'Road to GM',
     );
 
@@ -192,7 +207,7 @@ test('creates a workspace and updates the workspace list', async () => {
     expect(await screen.findByText('Road to GM'))
         .toBeInTheDocument();
 
-    expect(screen.queryByLabelText('Nombre del workspace'))
+    expect(screen.queryByLabelText('Nombre del aula'))
         .not.toBeInTheDocument();
 });
 
@@ -212,12 +227,12 @@ test('displays an error when workspace creation fails', async () => {
 
     await user.click(
         await screen.findByRole('button', {
-            name: 'Crear workspace',
+            name: 'Crear aula',
         })
     );
 
     await user.type(
-        screen.getByLabelText('Nombre del workspace'),
+        screen.getByLabelText('Nombre del aula'),
         'Road to GM',
     );
 
@@ -226,9 +241,9 @@ test('displays an error when workspace creation fails', async () => {
     );
 
     expect(await screen.findByRole('alert'))
-        .toHaveTextContent('No se pudo crear el workspace.');
+        .toHaveTextContent('No se pudo crear el aula.');
 
-    expect(screen.getByLabelText('Nombre del workspace'))
+    expect(screen.getByLabelText('Nombre del aula'))
         .toHaveValue('Road to GM');
 });
 

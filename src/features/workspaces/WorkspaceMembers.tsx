@@ -140,13 +140,13 @@ export function WorkspaceMembers({ workspace, active }: WorkspaceMembersProps) {
         ? hasStatus(addMember.error, 403)
             ? 'No tienes permiso para añadir miembros.'
             : hasStatus(addMember.error, 422)
-                ? 'Comprueba que el correo corresponde a un usuario registrado que aún no pertenece al workspace.'
+                ? 'Comprueba que el correo corresponde a un usuario registrado que aún no pertenece al aula.'
                 : 'No se pudo añadir el miembro.'
         : undefined;
     const removeError = removeMember.isError
         ? hasStatus(removeMember.error, 403)
-            ? (leaving ? 'No tienes permiso para abandonar este workspace.' : 'No tienes permiso para eliminar este miembro.')
-            : (leaving ? 'No se pudo abandonar el workspace.' : 'No se pudo eliminar el miembro.')
+            ? (leaving ? 'No tienes permiso para abandonar esta aula.' : 'No tienes permiso para eliminar este miembro.')
+            : (leaving ? 'No se pudo abandonar el aula.' : 'No se pudo eliminar el miembro.')
         : undefined;
 
     return (
@@ -176,11 +176,11 @@ export function WorkspaceMembers({ workspace, active }: WorkspaceMembersProps) {
 
             <Card>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="text-lg font-semibold">Miembros del workspace</h2>
+                    <h2 className="text-lg font-semibold">Miembros del aula</h2>
                     {isOwner && <Button onClick={() => setAddOpen(true)}>Añadir miembro</Button>}
                 </div>
                 {members.length === 0 ? (
-                    <StateMessage className="mt-3">No hay miembros en este workspace.</StateMessage>
+                    <StateMessage className="mt-3">No hay miembros en esta aula.</StateMessage>
                 ) : (
                     <ul role="list" className="mt-3 divide-y divide-border border-t border-border">
                         {members.map((member) => (
@@ -209,7 +209,7 @@ export function WorkspaceMembers({ workspace, active }: WorkspaceMembersProps) {
                 {!isOwner && user && (
                     <div className="mt-5 grid @min-[24rem]:justify-items-start">
                         <Button variant="secondary" onClick={() => setTarget(user)}>
-                            Abandonar workspace
+                            Abandonar aula
                         </Button>
                     </div>
                 )}
@@ -217,10 +217,10 @@ export function WorkspaceMembers({ workspace, active }: WorkspaceMembersProps) {
 
             {target && (
                 <ConfirmDialog
-                    title={leaving ? 'Abandonar workspace' : `Eliminar a ${target.name}`}
+                    title={leaving ? 'Abandonar aula' : `Eliminar a ${target.name}`}
                     description={leaving
-                        ? 'Perderás el acceso a este workspace.'
-                        : 'Este miembro perderá el acceso al workspace.'}
+                        ? 'Perderás el acceso a esta aula.'
+                        : 'Este miembro perderá el acceso al aula.'}
                     confirmLabel={leaving ? 'Confirmar abandono' : undefined}
                     pendingLabel={leaving ? 'Abandonando...' : undefined}
                     onConfirm={handleRemove}

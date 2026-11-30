@@ -41,19 +41,19 @@ export function CreateWorkspaceForm({
     }
 
     return (
-        <FormModal title="Nuevo workspace" pending={createWorkspace.isPending} onSubmit={handleSubmit} onCancel={onCancel}>
+        <FormModal title="Nueva aula" pending={createWorkspace.isPending} onSubmit={handleSubmit} onCancel={onCancel}>
             <Input
                 id="title"
                 name="title"
                 data-modal-focus
-                label="Nombre del workspace"
+                label="Nombre del aula"
                 required
                 maxLength={255}
                 disabled={createWorkspace.isPending}
             />
             {createWorkspace.isError && (
                 <Alert variant="destructive">
-                    No se pudo crear el workspace.
+                    No se pudo crear el aula.
                 </Alert>
             )}
         </FormModal>

@@ -65,7 +65,7 @@ export function TrainingGames({
                     )}
                 </div>
                 {selected ? (
-                    <ul id={listId} role="list" aria-label="Partidas de la sesión" className={`${expanded ? 'block' : 'hidden'} study-game-list min-w-0 space-y-2 overflow-y-auto overscroll-y-contain p-1 lg:block`}>
+                    <ul id={listId} role="list" aria-label="Partidas del estudio" className={`${expanded ? 'block' : 'hidden'} study-game-list min-w-0 space-y-2 overflow-y-auto overscroll-y-contain p-1 lg:block`}>
                         {entries.map(({ game, title, players }, index) => {
                             const active = selected.game.id === game.id;
                             return (
@@ -191,7 +191,7 @@ export function EditableTrainingGames({ sessionId, games }: { sessionId: number;
                     {createGame.isError && response?.status !== 422 && (
                         <Alert variant="destructive">
                             {response?.status === 403
-                                ? 'No tienes permiso para añadir partidas a esta sesión.'
+                                ? 'No tienes permiso para añadir partidas a este estudio.'
                                 : 'No se pudo añadir la partida.'}
                         </Alert>
                     )}
@@ -201,7 +201,7 @@ export function EditableTrainingGames({ sessionId, games }: { sessionId: number;
             {gameToDelete && (
                 <ConfirmDialog
                     title="Eliminar partida"
-                    description={`Se eliminará la partida ${gameToDelete.number} de la sesión.`}
+                    description={`Se eliminará la partida ${gameToDelete.number} del estudio.`}
                     isPending={deleteGame.isPending}
                     error={deleteGame.isError ? 'No se pudo eliminar la partida.' : undefined}
                     onConfirm={() => {

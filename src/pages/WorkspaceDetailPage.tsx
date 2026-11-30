@@ -22,13 +22,13 @@ import {
     getGetWorkspaceQueryKey,
 } from '../api/generated/workspaces/workspaces';
 
-const tabs = ['Sesiones', 'Miembros'] as const;
+const tabs = ['Estudios', 'Miembros'] as const;
 const tabParams = ['sessions', 'members'] as const;
 
 export function WorkspaceDetailPage() {
     const tabsId = useId();
     const [searchParams, setSearchParams] = useSearchParams();
-    const selectedTab = tabs[tabParams.findIndex((tab) => tab === searchParams.get('tab'))] ?? 'Sesiones';
+    const selectedTab = tabs[tabParams.findIndex((tab) => tab === searchParams.get('tab'))] ?? 'Estudios';
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const deleteWorkspace = useDeleteWorkspace();
@@ -46,17 +46,17 @@ export function WorkspaceDetailPage() {
     });
 
     if (!validId) {
-        return <Alert variant="destructive">Workspace inválido.</Alert>;
+        return <Alert variant="destructive">Aula no válida.</Alert>;
     }
 
     if (workspaceQuery.isPending) {
-        return <StateMessage pending>Cargando workspace...</StateMessage>;
+        return <StateMessage pending>Cargando aula...</StateMessage>;
     }
 
     if (workspaceQuery.isError || !workspaceQuery.data) {
         return (
             <Alert variant="destructive">
-                No se pudo cargar el workspace.
+                No se pudo cargar el aula.
             </Alert>
         );
     }
@@ -99,7 +99,7 @@ export function WorkspaceDetailPage() {
 
     return (
         <div className="@container mx-auto max-w-[100rem] space-y-4 sm:space-y-5">
-            <Link to="/workspaces" className="panel-link">Volver a workspaces</Link>
+            <Link to="/workspaces" className="panel-link">Volver a aulas</Link>
 
             <Card className="flex items-center gap-3 sm:gap-5 sm:py-4">
                 <span className="hidden size-14 shrink-0 place-items-center rounded-xl bg-rose-paper text-primary sm:grid">
@@ -116,9 +116,9 @@ export function WorkspaceDetailPage() {
                     {description && <p className="mt-2 text-sm text-muted wrap-anywhere whitespace-pre-line">{description}</p>}
                 </div>
                 {workspace.role === 'owner' && (
-                    <ActionMenu label="Acciones del workspace" actions={[
-                        { label: 'Editar workspace', Icon: Pencil, run: () => setShowEditForm(true) },
-                        { label: 'Eliminar workspace', Icon: Trash2, destructive: true, run: () => setShowDeleteDialog(true) },
+                    <ActionMenu label="Acciones del aula" actions={[
+                        { label: 'Editar aula', Icon: Pencil, run: () => setShowEditForm(true) },
+                        { label: 'Eliminar aula', Icon: Trash2, destructive: true, run: () => setShowDeleteDialog(true) },
                     ]} />
                 )}
             </Card>
@@ -129,7 +129,7 @@ export function WorkspaceDetailPage() {
 
             <div
                 role="tablist"
-                aria-label="Workspace"
+                aria-label="Aula"
                 className="flex flex-wrap gap-2 border-b border-ink pb-2"
             >
                 {tabs.map((tab, index) => (
@@ -163,7 +163,7 @@ export function WorkspaceDetailPage() {
                             document.getElementById(`${tabsId}-tab-${nextTab}`)?.focus();
                         }}
                     >
-                        {tab === 'Sesiones' ? <CalendarDays size={18} aria-hidden="true" /> : <Users size={18} aria-hidden="true" />}
+                        {tab === 'Estudios' ? <CalendarDays size={18} aria-hidden="true" /> : <Users size={18} aria-hidden="true" />}
                         {tab}
                     </Button>
                 ))}
@@ -181,17 +181,17 @@ export function WorkspaceDetailPage() {
 
             <div
                 role="tabpanel"
-                id={`${tabsId}-panel-Sesiones`}
-                aria-labelledby={`${tabsId}-tab-Sesiones`}
-                hidden={selectedTab !== 'Sesiones'}
+                id={`${tabsId}-panel-Estudios`}
+                aria-labelledby={`${tabsId}-tab-Estudios`}
+                hidden={selectedTab !== 'Estudios'}
                 tabIndex={0}
             >
-                {selectedTab === 'Sesiones' && <WorkspaceTrainingSessions key={workspace.id} workspace={workspace} />}
+                {selectedTab === 'Estudios' && <WorkspaceTrainingSessions key={workspace.id} workspace={workspace} />}
             </div>
 
             {showDeleteDialog && workspace.role === 'owner' && (
                 <ConfirmDialog
-                    title="Eliminar workspace"
+                    title="Eliminar aula"
                     description="Esta acción no se puede deshacer."
                     onConfirm={handleDelete}
                     onCancel={() => {
@@ -201,7 +201,7 @@ export function WorkspaceDetailPage() {
                     isPending={deleteWorkspace.isPending}
                     error={
                         deleteWorkspace.isError
-                            ? 'No se pudo eliminar el workspace.'
+                            ? 'No se pudo eliminar el aula.'
                             : undefined
                     }
                 />

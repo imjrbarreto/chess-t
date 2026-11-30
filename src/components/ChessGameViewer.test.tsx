@@ -85,7 +85,7 @@ test('starts at the initial position when selecting another session game', async
     await user.click(screen.getByRole('button', { name: 'Final' }));
     expect(screen.getByTestId('tablero')).toHaveAttribute('data-position', afterE5);
 
-    const games = within(screen.getByRole('list', { name: 'Partidas de la sesión' }));
+    const games = within(screen.getByRole('list', { name: 'Partidas del estudio' }));
     const second = games.getByRole('button', { name: 'Partida 2 Ana · Luis' });
     await user.click(second);
     expect(second).toHaveAttribute('aria-current', 'true');

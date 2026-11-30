@@ -51,7 +51,7 @@ test('opens a linked session, shows its workspace detail and returns to the Sess
         }),
     );
 
-    await user.click(await screen.findByRole('tab', { name: 'Sesiones' }));
+    await user.click(await screen.findByRole('tab', { name: 'Estudios' }));
     const titleLink = await screen.findByRole('link', { name: own.title });
     expect(titleLink).toHaveAttribute('href', sessionPath);
     await user.click(titleLink);
@@ -64,8 +64,8 @@ test('opens a linked session, shows its workspace detail and returns to the Sess
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Navegación superior' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('link', { name: 'Volver a sesiones del workspace' }));
-    expect(await screen.findByRole('tab', { name: 'Sesiones', selected: true })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Volver a estudios del aula' }));
+    expect(await screen.findByRole('tab', { name: 'Estudios', selected: true })).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: own.title })).toBeInTheDocument();
 });
 
@@ -79,7 +79,7 @@ test('shows loading on direct navigation and handles an absent description and r
     }));
 
     try {
-        expect(await screen.findByText('Cargando sesión...')).toHaveAttribute('role', 'status');
+        expect(await screen.findByText('Cargando estudio...')).toHaveAttribute('role', 'status');
     } finally {
         finish();
     }
@@ -90,21 +90,21 @@ test('shows loading on direct navigation and handles an absent description and r
 });
 
 test.each([
-    [403, 'No tienes permiso para ver esta sesión en el workspace.'],
-    [404, 'No se encontró la sesión en este workspace.'],
-    [500, 'No se pudo cargar la sesión.'],
+    [403, 'No tienes permiso para ver este estudio en el aula.'],
+    [404, 'No se encontró el estudio en esta aula.'],
+    [500, 'No se pudo cargar el estudio.'],
 ])('shows a workspace session error (%i) and keeps the return link', async (status, message) => {
     renderWorkspace('viewer', [], '/workspaces/1/training-sessions/7');
     server.use(http.get(`${linkedUrl}/7`, () => new HttpResponse(null, { status })));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
-    expect(screen.getByRole('link', { name: 'Volver a sesiones del workspace' }))
+    expect(screen.getByRole('link', { name: 'Volver a estudios del aula' }))
         .toHaveAttribute('href', '/workspaces/1?tab=sessions');
 });
 
 test('opens Sessions by default, filters the table and navigates tabs by keyboard', async () => {
     const { user } = renderWorkspace('owner');
-    const tab = await screen.findByRole('tab', { name: 'Sesiones', selected: true });
+    const tab = await screen.findByRole('tab', { name: 'Estudios', selected: true });
     expect(screen.getAllByRole('tab')).toHaveLength(2);
     tab.focus();
     await user.keyboard('{ArrowRight}');
@@ -112,7 +112,7 @@ test('opens Sessions by default, filters the table and navigates tabs by keyboar
     await user.keyboard('{ArrowRight}{Enter}');
     expect(tab).toHaveFocus();
 
-    const panel = screen.getByRole('tabpanel', { name: 'Sesiones' });
+    const panel = screen.getByRole('tabpanel', { name: 'Estudios' });
     const [, first, second] = await within(panel).findAllByRole('row');
     expect(first).toHaveTextContent(/Finales de torre.*Finales/);
     expect(second).toHaveTextContent(/Plan de ataque.*Estrategia/);
@@ -122,7 +122,7 @@ test('opens Sessions by default, filters the table and navigates tabs by keyboar
     await user.type(within(panel).getByRole('searchbox'), 'torre');
     expect(within(panel).queryByText(other.title)).not.toBeInTheDocument();
     await user.selectOptions(within(panel).getByLabelText('Categoría'), 'strategy');
-    expect(within(panel).getByText('No hay sesiones que coincidan con los filtros.')).toBeInTheDocument();
+    expect(within(panel).getByText('No hay estudios que coincidan con los filtros.')).toBeInTheDocument();
 });
 
 test.each(['owner', 'coach'] as const)('links an available own session as %s and refreshes both the list and picker', async (role) => {
@@ -138,18 +138,18 @@ test.each(['owner', 'coach'] as const)('links an available own session as %s and
         }),
     );
 
-    await user.click(await screen.findByRole('tab', { name: 'Sesiones' }));
-    await user.click(await screen.findByRole('button', { name: 'Vincular sesión' }));
-    const picker = await screen.findByLabelText('Sesión propia');
+    await user.click(await screen.findByRole('tab', { name: 'Estudios' }));
+    await user.click(await screen.findByRole('button', { name: 'Vincular estudio' }));
+    const picker = await screen.findByLabelText('Estudio propio');
     expect(within(picker).queryByRole('option', { name: own.title })).not.toBeInTheDocument();
     expect(within(picker).queryByRole('option', { name: other.title })).not.toBeInTheDocument();
     await user.selectOptions(picker, String(available.id));
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Vincular sesión' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Vincular estudio' }));
 
     const list = screen.getByRole('table');
     expect(await within(list).findByText(available.title)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Vincular sesión' }));
-    expect(await screen.findByText('No tienes sesiones propias disponibles para vincular.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Vincular estudio' }));
+    expect(await screen.findByText('No tienes estudios propios disponibles para vincular.')).toBeInTheDocument();
     expect(body).toEqual({ training_session_id: available.id });
 });
 
@@ -170,7 +170,7 @@ test('lets coaches unlink their own sessions after confirmation without deleting
         }),
     );
 
-    await user.click(await screen.findByRole('tab', { name: 'Sesiones' }));
+    await user.click(await screen.findByRole('tab', { name: 'Estudios' }));
     const menu = await screen.findByRole('button', { name: `Acciones de ${own.title}` });
     expect(screen.queryByRole('button', { name: `Acciones de ${other.title}` })).not.toBeInTheDocument();
     await user.click(menu);
@@ -183,8 +183,8 @@ test('lets coaches unlink their own sessions after confirmation without deleting
 
     const list = screen.getByRole('table');
     await waitFor(() => expect(within(list).queryByText(own.title)).not.toBeInTheDocument());
-    await user.click(await screen.findByRole('button', { name: 'Vincular sesión' }));
-    const picker = await screen.findByLabelText('Sesión propia');
+    await user.click(await screen.findByRole('button', { name: 'Vincular estudio' }));
+    const picker = await screen.findByLabelText('Estudio propio');
     expect(within(picker).getByRole('option', { name: own.title })).toBeInTheDocument();
     expect(unlinked).toBe(1);
     expect(deleted).toBe(0);
@@ -198,10 +198,10 @@ test.each(['student', 'viewer'] as const)('gives %s read-only access without fet
         ownRequests++;
         return HttpResponse.json({ data: [own] });
     }));
-    await user.click(await screen.findByRole('tab', { name: 'Sesiones' }));
+    await user.click(await screen.findByRole('tab', { name: 'Estudios' }));
 
     expect(await screen.findByText(own.title)).toBeInTheDocument();
-    expect(screen.queryByLabelText('Sesión propia')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Estudio propio')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Acciones de (Finales|Plan)/ })).not.toBeInTheDocument();
     expect(ownRequests).toBe(0);
 });
@@ -215,34 +215,34 @@ test('shows loading and an empty linked list', async () => {
         return HttpResponse.json({ data: [] });
     }));
     try {
-        await user.click(await screen.findByRole('tab', { name: 'Sesiones' }));
-        expect(screen.getByRole('status')).toHaveTextContent('Cargando sesiones vinculadas...');
+        await user.click(await screen.findByRole('tab', { name: 'Estudios' }));
+        expect(screen.getByRole('status')).toHaveTextContent('Cargando estudios vinculados...');
     } finally {
         finish();
     }
 
-    expect(await screen.findByText('No hay sesiones vinculadas a este workspace.')).toBeInTheDocument();
+    expect(await screen.findByText('No hay estudios vinculados a esta aula.')).toBeInTheDocument();
 });
 
 test.each([
-    [403, 'No tienes permiso para ver las sesiones vinculadas.'],
-    [500, 'No se pudieron cargar las sesiones vinculadas.'],
+    [403, 'No tienes permiso para ver los estudios vinculados.'],
+    [500, 'No se pudieron cargar los estudios vinculados.'],
 ])('shows an error when linked sessions cannot be loaded (%i)', async (status, message) => {
     const { user } = renderWorkspace('owner');
     server.use(http.get(linkedUrl, () => new HttpResponse(null, { status })));
-    await user.click(await screen.findByRole('tab', { name: 'Sesiones' }));
+    await user.click(await screen.findByRole('tab', { name: 'Estudios' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
-    expect(screen.queryByRole('button', { name: 'Vincular sesión' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Vincular estudio' })).not.toBeInTheDocument();
 });
 
 test('keeps the list usable if own sessions fail to load', async () => {
     const { user } = renderWorkspace('owner');
     server.use(http.get(ownUrl, () => new HttpResponse(null, { status: 500 })));
-    await user.click(await screen.findByRole('tab', { name: 'Sesiones' }));
+    await user.click(await screen.findByRole('tab', { name: 'Estudios' }));
 
-    await user.click(await screen.findByRole('button', { name: 'Vincular sesión' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudieron cargar tus sesiones propias.');
+    await user.click(await screen.findByRole('button', { name: 'Vincular estudio' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudieron cargar tus estudios propios.');
     await user.click(screen.getByRole('button', { name: 'Cerrar modal' }));
     await user.click(screen.getByRole('button', { name: `Acciones de ${other.title}` }));
     expect(screen.getByRole('button', { name: `Desvincular ${other.title}` })).toBeEnabled();
@@ -254,12 +254,12 @@ test('shows API permission errors for both link and unlink mutations', async () 
         http.post(linkedUrl, () => new HttpResponse(null, { status: 403 })),
         http.delete(`${linkedUrl}/${other.id}`, () => new HttpResponse(null, { status: 403 })),
     );
-    await user.click(await screen.findByRole('tab', { name: 'Sesiones' }));
-    await user.click(await screen.findByRole('button', { name: 'Vincular sesión' }));
-    const picker = await screen.findByLabelText('Sesión propia');
+    await user.click(await screen.findByRole('tab', { name: 'Estudios' }));
+    await user.click(await screen.findByRole('button', { name: 'Vincular estudio' }));
+    const picker = await screen.findByLabelText('Estudio propio');
     await user.selectOptions(picker, String(available.id));
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Vincular sesión' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('No tienes permiso para vincular esta sesión.');
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Vincular estudio' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('No tienes permiso para vincular este estudio.');
     expect(picker).toHaveValue(String(available.id));
 
     await user.click(screen.getByRole('button', { name: 'Cerrar modal' }));
@@ -268,6 +268,6 @@ test('shows API permission errors for both link and unlink mutations', async () 
     const dialog = within(screen.getByRole('dialog'));
     await user.click(dialog.getByRole('button', { name: 'Confirmar desvinculación' }));
 
-    expect(await dialog.findByRole('alert')).toHaveTextContent('No tienes permiso para desvincular esta sesión.');
+    expect(await dialog.findByRole('alert')).toHaveTextContent('No tienes permiso para desvincular este estudio.');
     expect(within(screen.getByRole('table')).getByText(other.title)).toBeInTheDocument();
 });

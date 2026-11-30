@@ -115,7 +115,7 @@ test('shows the list loading state and then the empty state for a viewer', async
 
 test.each([
     [403, 'No tienes permiso para ver las respuestas.'],
-    [404, 'No se encontraron las respuestas de esta sesión.'],
+    [404, 'No se encontraron las respuestas de este estudio.'],
 ])('shows a response list error (%i) without offering a form', async (status, message) => {
     renderDetail('student');
     server.use(http.get(responsesUrl, () => new HttpResponse(null, { status })));

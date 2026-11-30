@@ -18,10 +18,10 @@ import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { ActionMenu } from '../../components/ui/ActionMenu';
-import { Input } from '../../components/ui/Input';
 import { FormModal } from '../../components/ui/FormModal';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { Select } from '../../components/ui/Select';
+import { TrainingSessionFilters } from '../training-sessions/TrainingSessionFilters';
 import { trainingCategoryLabels, trainingCategoryVariants } from '../training-sessions/trainingSessionLabels';
 
 function getStatus(error: unknown) {
@@ -56,14 +56,14 @@ export function WorkspaceTrainingSessions({ workspace }: { workspace: Workspace 
     });
 
     if (linkedQuery.isPending) {
-        return <StateMessage pending>Cargando sesiones vinculadas...</StateMessage>;
+        return <StateMessage pending>Cargando estudios vinculados...</StateMessage>;
     }
     if (linkedQuery.isError) {
         return (
             <Alert variant="destructive">
                 {getStatus(linkedQuery.error) === 403
-                    ? 'No tienes permiso para ver las sesiones vinculadas.'
-                    : 'No se pudieron cargar las sesiones vinculadas.'}
+                    ? 'No tienes permiso para ver los estudios vinculados.'
+                    : 'No se pudieron cargar los estudios vinculados.'}
             </Alert>
         );
     }
@@ -98,42 +98,38 @@ export function WorkspaceTrainingSessions({ workspace }: { workspace: Workspace 
 
     return (
         <div className="space-y-4">
-            <h2 className="sr-only">Sesiones vinculadas</h2>
+            <h2 className="sr-only">Estudios vinculados</h2>
             <div className="grid gap-3 @min-[34rem]:grid-cols-2 @min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,0.65fr)_auto] @min-[48rem]:items-end">
-                <Input id={`${pickerId}-search`} label="Buscar sesiones" type="search" placeholder="Título de sesión" value={search} onChange={event => setSearch(event.currentTarget.value)} />
-                <Select id={`${pickerId}-category`} label="Categoría" value={category} onChange={event => setCategory(event.currentTarget.value)}>
-                    <option value="">Todas las categorías</option>
-                    {Object.entries(trainingCategoryLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </Select>
+                <TrainingSessionFilters search={search} category={category} onSearchChange={setSearch} onCategoryChange={setCategory} />
                 {canLink && (
                     <Button onClick={() => setLinkOpen(true)} className="justify-self-start">
-                        <Link2 size={18} aria-hidden="true" /> Vincular sesión
+                        <Link2 size={18} aria-hidden="true" /> Vincular estudio
                     </Button>
                 )}
             </div>
 
             {canLink && linkOpen && (
-                <FormModal title="Vincular una sesión propia" pending={linkSession.isPending} disabled={!selected || !ownQuery.isSuccess} onSubmit={handleLink} submitLabel="Vincular sesión" pendingLabel="Vinculando..." onCancel={() => {
+                <FormModal title="Vincular un estudio propio" pending={linkSession.isPending} disabled={!selected || !ownQuery.isSuccess} onSubmit={handleLink} submitLabel="Vincular estudio" pendingLabel="Vinculando..." onCancel={() => {
                     linkSession.reset();
                     setSelectedId('');
                     setLinkOpen(false);
                 }}>
                     {ownQuery.isPending ? (
-                        <StateMessage pending className="mt-3">Cargando tus sesiones propias...</StateMessage>
+                        <StateMessage pending className="mt-3">Cargando tus estudios propios...</StateMessage>
                     ) : ownQuery.isError ? (
-                        <Alert variant="destructive" className="mt-3">No se pudieron cargar tus sesiones propias.</Alert>
+                        <Alert variant="destructive" className="mt-3">No se pudieron cargar tus estudios propios.</Alert>
                     ) : available.length === 0 ? (
-                        <p className="mt-3 text-sm text-muted">No tienes sesiones propias disponibles para vincular.</p>
+                        <p className="mt-3 text-sm text-muted">No tienes estudios propios disponibles para vincular.</p>
                     ) : (
                         <Select
                             id={pickerId}
-                            label="Sesión propia"
+                            label="Estudio propio"
                             value={selected ? String(selected.id) : ''}
                             onChange={(event) => setSelectedId(event.currentTarget.value)}
                             required
                             disabled={linkSession.isPending}
                         >
-                            <option value="" disabled>Selecciona una sesión</option>
+                            <option value="" disabled>Selecciona un estudio</option>
                             {available.map((session) => (
                                 <option key={session.id} value={session.id}>{session.title}</option>
                             ))}
@@ -142,24 +138,24 @@ export function WorkspaceTrainingSessions({ workspace }: { workspace: Workspace 
                     {linkSession.isError && (
                         <Alert variant="destructive" className="mt-3">
                             {linkStatus === 403
-                                ? 'No tienes permiso para vincular esta sesión.'
+                                ? 'No tienes permiso para vincular este estudio.'
                                 : linkStatus === 422
-                                    ? 'La sesión seleccionada no se puede vincular.'
-                                    : 'No se pudo vincular la sesión.'}
+                                    ? 'El estudio seleccionado no se puede vincular.'
+                                    : 'No se pudo vincular el estudio.'}
                         </Alert>
                     )}
                 </FormModal>
             )}
 
             {linked.length === 0 ? (
-                <StateMessage>No hay sesiones vinculadas a este workspace.</StateMessage>
+                <StateMessage>No hay estudios vinculados a esta aula.</StateMessage>
             ) : filtered.length === 0 ? (
-                <StateMessage>No hay sesiones que coincidan con los filtros.</StateMessage>
+                <StateMessage>No hay estudios que coincidan con los filtros.</StateMessage>
             ) : (
-                <table aria-label="Sesiones vinculadas" className="ui-table w-full table-fixed overflow-visible border-separate border-spacing-0 shadow-paper">
+                <table aria-label="Estudios vinculados" className="ui-table w-full table-fixed overflow-visible border-separate border-spacing-0 shadow-paper">
                     <thead className="bg-rose-paper text-left font-mono text-xs uppercase">
                         <tr>
-                            <th scope="col" className="rounded-tl-lg px-3 py-3 sm:px-4">Sesión</th>
+                            <th scope="col" className="rounded-tl-lg px-3 py-3 sm:px-4">Estudio</th>
                             <th scope="col" className="w-[34%] px-1 py-3 @min-[34rem]:w-48 @min-[34rem]:px-4">Categoría</th>
                             <th scope="col" className="w-14 rounded-tr-lg @min-[34rem]:w-20"><span className="sr-only">Acciones</span></th>
                         </tr>
@@ -194,7 +190,7 @@ export function WorkspaceTrainingSessions({ workspace }: { workspace: Workspace 
             {target && (
                 <ConfirmDialog
                     title={`Desvincular ${target.title}`}
-                    description="La sesión dejará de aparecer en este workspace. La sesión original se conservará."
+                    description="El estudio dejará de aparecer en esta aula. El estudio original se conservará."
                     confirmLabel="Confirmar desvinculación"
                     pendingLabel="Desvinculando..."
                     onConfirm={() => unlinkSession.mutate({ workspace: workspace.id, trainingSession: target.id }, {
@@ -207,8 +203,8 @@ export function WorkspaceTrainingSessions({ workspace }: { workspace: Workspace 
                     isPending={unlinkSession.isPending}
                     error={unlinkSession.isError
                         ? getStatus(unlinkSession.error) === 403
-                            ? 'No tienes permiso para desvincular esta sesión.'
-                            : 'No se pudo desvincular la sesión.'
+                            ? 'No tienes permiso para desvincular este estudio.'
+                            : 'No se pudo desvincular el estudio.'
                         : undefined}
                 />
             )}

@@ -14,7 +14,7 @@ function WorkspaceTrainingSession({ workspaceId, sessionId }: { workspaceId: num
     const sessionQuery = useGetWorkspaceTrainingSession(workspaceId, sessionId, { query: { retry: false } });
 
     if (sessionQuery.isPending) {
-        return <StateMessage pending>Cargando sesión...</StateMessage>;
+        return <StateMessage pending>Cargando estudio...</StateMessage>;
     }
 
     if (sessionQuery.isError) {
@@ -23,10 +23,10 @@ function WorkspaceTrainingSession({ workspaceId, sessionId }: { workspaceId: num
         return (
             <Alert variant="destructive">
                 {status === 403
-                    ? 'No tienes permiso para ver esta sesión en el workspace.'
+                    ? 'No tienes permiso para ver este estudio en el aula.'
                     : status === 404
-                        ? 'No se encontró la sesión en este workspace.'
-                        : 'No se pudo cargar la sesión.'}
+                        ? 'No se encontró el estudio en esta aula.'
+                        : 'No se pudo cargar el estudio.'}
             </Alert>
         );
     }
@@ -54,11 +54,11 @@ export function WorkspaceTrainingSessionDetailPage() {
     return (
         <div className="@container mx-auto max-w-[110rem] space-y-3">
             <Link to={validWorkspace ? `/workspaces/${workspaceId}?tab=sessions` : '/workspaces'} className={backLinkClass}>
-                {validWorkspace ? 'Volver a sesiones del workspace' : 'Volver a workspaces'}
+                {validWorkspace ? 'Volver a estudios del aula' : 'Volver a aulas'}
             </Link>
             {validWorkspace && validSession
                 ? <WorkspaceTrainingSession key={`${workspaceId}/${sessionId}`} workspaceId={workspaceId} sessionId={sessionId} />
-                : <Alert variant="destructive">{validWorkspace ? 'Sesión inválida.' : 'Workspace inválido.'}</Alert>}
+                : <Alert variant="destructive">{validWorkspace ? 'Estudio inválido.' : 'Aula no válida.'}</Alert>}
         </div>
     );
 }

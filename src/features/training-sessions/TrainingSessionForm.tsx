@@ -48,7 +48,7 @@ export function TrainingSessionForm({ session, onSave, onCancel, isPending, erro
     }
 
     return (
-        <FormModal title={session ? 'Editar sesión' : 'Nueva sesión'} pending={isPending} onSubmit={handleSubmit} onCancel={onCancel} restoreFocusRef={restoreFocusRef}>
+        <FormModal title={session ? 'Editar estudio' : 'Nuevo estudio'} pending={isPending} onSubmit={handleSubmit} onCancel={onCancel} restoreFocusRef={restoreFocusRef}>
             <div className="grid gap-4 @min-[34rem]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <Input
                     id={`${id}-title`}
@@ -116,10 +116,10 @@ export function TrainingSessionForm({ session, onSave, onCancel, isPending, erro
             {Boolean(error) && (
                 <Alert variant="destructive">
                     {response?.status === 422
-                        ? 'Revisa los campos de la sesión.'
+                        ? 'Revisa los campos del estudio.'
                         : response?.status === 403
-                            ? 'No tienes permiso para modificar esta sesión.'
-                            : 'No se pudo guardar la sesión.'}
+                            ? 'No tienes permiso para modificar este estudio.'
+                            : 'No se pudo guardar el estudio.'}
                 </Alert>
             )}
         </FormModal>

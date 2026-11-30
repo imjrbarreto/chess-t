@@ -181,34 +181,34 @@ test('displays statistics for all data and lists up to five accessible workspace
     expect(await screen.findByText('Hola, Test User'))
         .toBeInTheDocument();
 
-    const workspaceMetric = await within(screen.getByRole('main')).findByText('Espacios');
+    const workspaceMetric = await within(screen.getByRole('main')).findByText('Aulas');
     expect(workspaceMetric.parentElement).toHaveTextContent('6');
 
-    expect(screen.getByText('Espacios activos').parentElement)
+    expect(screen.getByText('Aulas activas').parentElement)
         .toHaveTextContent('3');
 
-    expect(screen.getByText('Sesiones propias').parentElement)
+    expect(screen.getByText('Estudios propios').parentElement)
         .toHaveTextContent('1');
 
-    const section = screen.getByRole('region', { name: 'Espacios accesibles' });
+    const section = screen.getByRole('region', { name: 'Aulas accesibles' });
     const rows = within(section).getAllByRole('listitem');
     expect(rows).toHaveLength(5);
-    expect(rows[0]).toHaveTextContent(/Road to GM.*Activo.*Propietario/);
-    expect(rows[1]).toHaveTextContent(/Advanced Group.*Activo.*Entrenador/);
-    expect(rows[2]).toHaveTextContent(/Beginners.*Pausado.*Propietario/);
-    expect(rows[3]).toHaveTextContent(/Openings.*Archivado.*Estudiante/);
-    expect(rows[4]).toHaveTextContent(/Endgames.*Pausado.*Observador/);
+    expect(rows[0]).toHaveTextContent(/Road to GM.*Activa.*Propietario/);
+    expect(rows[1]).toHaveTextContent(/Advanced Group.*Activa.*Entrenador/);
+    expect(rows[2]).toHaveTextContent(/Beginners.*Pausada.*Propietario/);
+    expect(rows[3]).toHaveTextContent(/Openings.*Archivada.*Estudiante/);
+    expect(rows[4]).toHaveTextContent(/Endgames.*Pausada.*Observador/);
     expect(within(section).queryByText('Tactics')).not.toBeInTheDocument();
     expect(within(section).getByRole('link', { name: 'Road to GM' })).toHaveAttribute('href', '/workspaces/1');
 
-    const sessions = screen.getByRole('region', { name: 'Mis sesiones' });
+    const sessions = screen.getByRole('region', { name: 'Mis estudios' });
     expect(within(sessions).getByRole('link', { name: 'Calculation' })).toHaveAttribute('href', '/training-sessions/1');
     expect(within(sessions).getByText('Táctica')).toBeInTheDocument();
 
-    await userEvent.setup().click(screen.getByRole('link', { name: 'Nueva sesión' }));
-    expect(await screen.findByRole('heading', { name: 'Nueva sesión' })).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole('link', { name: 'Nuevo estudio' }));
+    expect(await screen.findByRole('heading', { name: 'Nuevo estudio' })).toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Cancelar' }));
-    expect(screen.getByRole('button', { name: 'Crear sesión' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Crear estudio' })).toHaveFocus();
 });
 
 test('displays zero statistics when no data exists', async () => {
@@ -216,17 +216,17 @@ test('displays zero statistics when no data exists', async () => {
 
     await screen.findByText('Hola, Test User');
 
-    const workspaceMetric = await within(screen.getByRole('main')).findByText('Espacios');
+    const workspaceMetric = await within(screen.getByRole('main')).findByText('Aulas');
     expect(workspaceMetric.parentElement).toHaveTextContent('0');
 
-    expect(screen.getByText('Espacios activos').parentElement)
+    expect(screen.getByText('Aulas activas').parentElement)
         .toHaveTextContent('0');
 
-    expect(screen.getByText('Sesiones propias').parentElement)
+    expect(screen.getByText('Estudios propios').parentElement)
         .toHaveTextContent('0');
 
-    const section = screen.getByRole('region', { name: 'Espacios accesibles' });
-    expect(within(section).getByText('Todavía no tienes acceso a ningún espacio.'))
+    const section = screen.getByRole('region', { name: 'Aulas accesibles' });
+    expect(within(section).getByText('Todavía no tienes acceso a ninguna aula.'))
         .toBeInTheDocument();
     expect(within(section).queryByRole('list')).not.toBeInTheDocument();
 });

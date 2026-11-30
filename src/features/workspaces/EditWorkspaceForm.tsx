@@ -53,13 +53,13 @@ export function EditWorkspaceForm({
         );
     }
     return (
-        <FormModal title="Editar workspace" pending={updateWorkspace.isPending} onSubmit={handleSubmit} onCancel={onCancel}>
+        <FormModal title="Editar aula" pending={updateWorkspace.isPending} onSubmit={handleSubmit} onCancel={onCancel}>
             <div className="grid gap-4 @min-[34rem]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <Input
                     id="title"
                     name="title"
                     data-modal-focus
-                    label="Nombre del workspace"
+                    label="Nombre del aula"
                     defaultValue={workspace.title}
                     required
                     maxLength={255}
@@ -84,7 +84,7 @@ export function EditWorkspaceForm({
 
             {updateWorkspace.isError && (
                 <Alert variant="destructive">
-                    No se pudo actualizar el workspace.
+                    No se pudo actualizar el aula.
                 </Alert>
             )}
         </FormModal>

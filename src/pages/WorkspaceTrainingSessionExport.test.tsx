@@ -106,7 +106,7 @@ test.each([
 
 test.each([
     [403, 'No tienes permiso para descargar el PDF.'],
-    [404, 'No se encontró la sesión para exportar.'],
+    [404, 'No se encontró el estudio para exportar.'],
     [500, 'No se pudo descargar el PDF.'],
 ])('reports export error %i and allows a retry', async (status, message) => {
     const user = renderDetail('viewer');

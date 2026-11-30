@@ -19,9 +19,9 @@ export function DashboardPage() {
     const sessions = sessionsQuery.data?.data ?? [];
 
     const statistics = [
-        { label: 'Espacios', value: workspaces.length, Icon: Layers, tone: 'bg-sage-paper text-success' },
-        { label: 'Espacios activos', value: workspaces.filter(workspace => workspace.status === 'active').length, Icon: Activity, tone: 'bg-honey-paper text-warning' },
-        { label: 'Sesiones propias', value: sessions.length, Icon: CalendarDays, tone: 'bg-lilac-paper text-purple' },
+        { label: 'Aulas', value: workspaces.length, Icon: Layers, tone: 'bg-sage-paper text-success' },
+        { label: 'Aulas activas', value: workspaces.filter(workspace => workspace.status === 'active').length, Icon: Activity, tone: 'bg-honey-paper text-warning' },
+        { label: 'Estudios propios', value: sessions.length, Icon: CalendarDays, tone: 'bg-lilac-paper text-purple' },
     ];
 
     return (
@@ -37,7 +37,7 @@ export function DashboardPage() {
                 {sessionsQuery.isSuccess && (
                     <Link to="/training-sessions?crear=1" className="ui-button ui-button--primary">
                         <Plus size={19} aria-hidden="true" />
-                        Nueva sesión
+                        Nuevo estudio
                     </Link>
                 )}
             </div>
@@ -71,11 +71,11 @@ export function DashboardPage() {
                             <Card>
                                 <h2 id="dashboard-sessions" className="panel-title border-b border-border pb-3">
                                     <CalendarDays className="size-6 shrink-0 text-primary" aria-hidden="true" />
-                                    Mis sesiones
+                                    Mis estudios
                                 </h2>
 
                                 {sessions.length === 0 ? (
-                                    <StateMessage className="mt-4">Todavía no tienes sesiones de entrenamiento.</StateMessage>
+                                    <StateMessage className="mt-4">Todavía no tienes estudios.</StateMessage>
                                 ) : (
                                     <ul role="list" className="divide-y divide-border">
                                         {sessions.slice(0, 5).map(session => (
@@ -90,7 +90,7 @@ export function DashboardPage() {
                                 )}
 
                                 <Link className="panel-link mt-2" to="/training-sessions">
-                                    Ver sesiones <ArrowRight size={16} aria-hidden="true" />
+                                    Ver estudios <ArrowRight size={16} aria-hidden="true" />
                                 </Link>
                             </Card>
                         </section>
@@ -98,11 +98,11 @@ export function DashboardPage() {
                             <Card>
                                 <h2 id="dashboard-workspaces" className="panel-title border-b border-border pb-3">
                                     <Layers className="size-6 shrink-0 text-primary" aria-hidden="true" />
-                                    Espacios accesibles
+                                    Aulas accesibles
                                 </h2>
 
                                 {workspaces.length === 0 ? (
-                                    <StateMessage className="mt-4">Todavía no tienes acceso a ningún espacio.</StateMessage>
+                                    <StateMessage className="mt-4">Todavía no tienes acceso a ninguna aula.</StateMessage>
                                 ) : (
                                     <ul role="list" className="divide-y divide-border">
                                         {workspaces.slice(0, 5).map(workspace => {
@@ -129,7 +129,7 @@ export function DashboardPage() {
                                 )}
 
                                 <Link className="panel-link mt-2" to="/workspaces">
-                                    Ver espacios <ArrowRight size={16} aria-hidden="true" />
+                                    Ver aulas <ArrowRight size={16} aria-hidden="true" />
                                 </Link>
                             </Card>
                         </section>

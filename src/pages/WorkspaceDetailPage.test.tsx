@@ -47,7 +47,7 @@ test('displays the workspace details', async () => {
         name: 'Road to GM',
     })).toBeInTheDocument();
 
-    expect(screen.getByText('Activo')).toBeInTheDocument();
+    expect(screen.getByText('Activa')).toBeInTheDocument();
     expect(screen.getByText('Propietario')).toBeInTheDocument();
 });
 
@@ -66,11 +66,11 @@ test('displays the edit button for the workspace owner', async () => {
     );
 
     renderWithProviders(<App />, '/workspaces/1');
-    await userEvent.setup().click(await screen.findByRole('button', { name: 'Acciones del workspace' }));
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Acciones del aula' }));
 
     expect(
         await screen.findByRole('button', {
-            name: 'Editar workspace',
+            name: 'Editar aula',
         })
     ).toBeInTheDocument();
 });
@@ -99,7 +99,7 @@ test.each(['coach', 'student', 'viewer'])(
 
         expect(
             screen.queryByRole('button', {
-                name: 'Acciones del workspace',
+                name: 'Acciones del aula',
             })
         ).not.toBeInTheDocument();
     },
@@ -123,14 +123,14 @@ test('opens the edit form with the current workspace data', async () => {
 
     renderWithProviders(<App />, '/workspaces/1');
 
-    await user.click(await screen.findByRole('button', { name: 'Acciones del workspace' }));
+    await user.click(await screen.findByRole('button', { name: 'Acciones del aula' }));
     await user.click(
         await screen.findByRole('button', {
-            name: 'Editar workspace',
+            name: 'Editar aula',
         })
     );
 
-    expect(screen.getByLabelText('Nombre del workspace'))
+    expect(screen.getByLabelText('Nombre del aula'))
         .toHaveValue('Road to GM');
 
     expect(screen.getByLabelText('Estado'))
@@ -173,14 +173,14 @@ test('updates the workspace title and status', async () => {
 
     renderWithProviders(<App />, '/workspaces/1');
 
-    await user.click(await screen.findByRole('button', { name: 'Acciones del workspace' }));
+    await user.click(await screen.findByRole('button', { name: 'Acciones del aula' }));
     await user.click(
         await screen.findByRole('button', {
-            name: 'Editar workspace',
+            name: 'Editar aula',
         })
     );
 
-    const title = screen.getByLabelText('Nombre del workspace');
+    const title = screen.getByLabelText('Nombre del aula');
 
     await user.clear(title);
     await user.type(title, 'Advanced Training');
@@ -199,9 +199,9 @@ test('updates the workspace title and status', async () => {
         level: 1,
     })).toBeInTheDocument();
 
-    expect(screen.getByText('Pausado')).toBeInTheDocument();
+    expect(screen.getByText('Pausada')).toBeInTheDocument();
 
-    expect(screen.queryByLabelText('Nombre del workspace'))
+    expect(screen.queryByLabelText('Nombre del aula'))
         .not.toBeInTheDocument();
 });
 
@@ -230,14 +230,14 @@ test('preserves form data when workspace update fails', async () => {
 
     renderWithProviders(<App />, '/workspaces/1');
 
-    await user.click(await screen.findByRole('button', { name: 'Acciones del workspace' }));
+    await user.click(await screen.findByRole('button', { name: 'Acciones del aula' }));
     await user.click(
         await screen.findByRole('button', {
-            name: 'Editar workspace',
+            name: 'Editar aula',
         })
     );
 
-    const title = screen.getByLabelText('Nombre del workspace');
+    const title = screen.getByLabelText('Nombre del aula');
 
     await user.clear(title);
     await user.type(title, 'Advanced Training');
@@ -247,7 +247,7 @@ test('preserves form data when workspace update fails', async () => {
     );
 
     expect(await screen.findByRole('alert'))
-        .toHaveTextContent('No se pudo actualizar el workspace.');
+        .toHaveTextContent('No se pudo actualizar el aula.');
 
     expect(title).toHaveValue('Advanced Training');
 });
@@ -267,10 +267,10 @@ test('displays the delete button for the workspace owner', async () => {
     );
 
     renderWithProviders(<App />, '/workspaces/1');
-    await userEvent.setup().click(await screen.findByRole('button', { name: 'Acciones del workspace' }));
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Acciones del aula' }));
 
     expect(await screen.findByRole('button', {
-        name: 'Eliminar workspace',
+        name: 'Eliminar aula',
     })).toBeInTheDocument();
 });
 
@@ -292,14 +292,14 @@ test('asks for confirmation before deleting a workspace', async () => {
 
     renderWithProviders(<App />, '/workspaces/1');
 
-    await user.click(await screen.findByRole('button', { name: 'Acciones del workspace' }));
+    await user.click(await screen.findByRole('button', { name: 'Acciones del aula' }));
     await user.click(
         await screen.findByRole('button', {
-            name: 'Eliminar workspace',
+            name: 'Eliminar aula',
         })
     );
 
-    expect(screen.getByRole('dialog', { name: 'Eliminar workspace' }))
+    expect(screen.getByRole('dialog', { name: 'Eliminar aula' }))
         .toHaveAccessibleDescription('Esta acción no se puede deshacer.');
 
     expect(screen.getByText('Esta acción no se puede deshacer.'))
@@ -339,9 +339,9 @@ test('cancels workspace deletion without deleting it', async () => {
 
     renderWithProviders(<App />, '/workspaces/1');
 
-    const trigger = await screen.findByRole('button', { name: 'Acciones del workspace' });
+    const trigger = await screen.findByRole('button', { name: 'Acciones del aula' });
     await user.click(trigger);
-    await user.click(screen.getByRole('button', { name: 'Eliminar workspace' }));
+    await user.click(screen.getByRole('button', { name: 'Eliminar aula' }));
 
     await user.click(
         screen.getByRole('button', { name: 'Cancelar' })
@@ -389,10 +389,10 @@ test('deletes the workspace and redirects to the workspace list', async () => {
 
     renderWithProviders(<App />, '/workspaces/1');
 
-    await user.click(await screen.findByRole('button', { name: 'Acciones del workspace' }));
+    await user.click(await screen.findByRole('button', { name: 'Acciones del aula' }));
     await user.click(
         await screen.findByRole('button', {
-            name: 'Eliminar workspace',
+            name: 'Eliminar aula',
         })
     );
 
@@ -403,7 +403,7 @@ test('deletes the workspace and redirects to the workspace list', async () => {
     );
 
     expect(
-        await screen.findByText('No tienes workspaces todavía.')
+        await screen.findByText('Todavía no tienes aulas.')
     ).toBeInTheDocument();
 
     expect(deleted).toBe(true);
@@ -434,10 +434,10 @@ test('displays an error when workspace deletion fails', async () => {
 
     renderWithProviders(<App />, '/workspaces/1');
 
-    await user.click(await screen.findByRole('button', { name: 'Acciones del workspace' }));
+    await user.click(await screen.findByRole('button', { name: 'Acciones del aula' }));
     await user.click(
         await screen.findByRole('button', {
-            name: 'Eliminar workspace',
+            name: 'Eliminar aula',
         })
     );
 
@@ -448,7 +448,7 @@ test('displays an error when workspace deletion fails', async () => {
     );
 
     expect(await screen.findByRole('alert'))
-        .toHaveTextContent('No se pudo eliminar el workspace.');
+        .toHaveTextContent('No se pudo eliminar el aula.');
 
     expect(screen.getByRole('dialog'))
         .toBeInTheDocument();

@@ -1,11 +1,12 @@
 import type { WorkspaceRole, WorkspaceStatus } from '../../api/generated/models';
 
 export const workspaceStatuses = {
-    active: { label: 'Activo', variant: 'success' },
-    paused: { label: 'Pausado', variant: 'warning' },
-    archived: { label: 'Archivado', variant: 'default' },
+    active: { label: 'Activa', filterLabel: 'Activas', variant: 'success' },
+    paused: { label: 'Pausada', filterLabel: 'Pausadas', variant: 'warning' },
+    archived: { label: 'Archivada', filterLabel: 'Archivadas', variant: 'default' },
 } as const satisfies Record<WorkspaceStatus, {
     label: string;
+    filterLabel: string;
     variant: string;
 }>;
 
