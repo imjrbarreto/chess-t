@@ -59,7 +59,7 @@ export function ConfirmDialog({
             aria-labelledby={titleId}
             aria-describedby={descriptionId}
             aria-modal="true"
-            className="fixed inset-0 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-xl bg-transparent p-0 text-foreground backdrop:bg-black/40"
+            className="fixed inset-0 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-xl border border-ink bg-surface p-0 text-foreground shadow-paper backdrop:bg-foreground/50"
             onCancel={(event) => {
                 event.preventDefault();
                 if (!isPending) onCancel();
@@ -86,7 +86,7 @@ export function ConfirmDialog({
                 }
             }}
         >
-            <Card>
+            <Card className="border-0 shadow-none">
                 <h2 id={titleId} ref={titleRef} tabIndex={-1} className="text-xl font-semibold">
                     {title}
                 </h2>

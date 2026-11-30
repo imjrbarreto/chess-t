@@ -41,7 +41,7 @@ function renderPage(path = '/training-sessions') {
 test('opens own sessions from the sidebar and navigates to the detail', async () => {
     const { user } = renderPage('/dashboard');
     const sidebar = await screen.findByRole('navigation', { name: 'Navegación principal' });
-    const link = within(sidebar).getByRole('link', { name: 'Sesiones de entrenamiento' });
+    const link = within(sidebar).getByRole('link', { name: 'Estudios' });
     await user.click(link);
     expect(link).toHaveAttribute('aria-current', 'page');
     const cardLink = await screen.findByRole('link', { name: session.title });
@@ -50,8 +50,37 @@ test('opens own sessions from the sidebar and navigates to the detail', async ()
     await user.click(cardLink);
     expect(await screen.findByRole('heading', { name: session.title, level: 1 })).toBeInTheDocument();
     expect(screen.getByText(session.description)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: session.resource })).toHaveAttribute('href', session.resource);
-    expect(link).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Abrir recurso original' })).toHaveAttribute('href', session.resource);
+    expect(sidebar).not.toBeInTheDocument();
+    expect(within(screen.getByRole('navigation', { name: 'Navegación superior' })).getByRole('link', { name: 'Estudios' })).toHaveAttribute('aria-current', 'page');
+});
+
+test('combines title and category filters on the own studies list', async () => {
+    const { user } = renderPage();
+    const related = { ...session, id: 8, title: 'Ataque con torre', category: 'tactics' };
+    const other = { ...session, id: 9, title: 'Finales de peones' };
+    server.use(http.get(sessionsUrl, () => HttpResponse.json({ data: [session, related, other] })));
+
+    const search = await screen.findByRole('searchbox', { name: 'Buscar estudios' });
+    const category = screen.getByRole('combobox', { name: 'Categoría' });
+    const all = within(category).getByRole('option', { name: 'Todas las categorías' });
+    expect(category).toHaveValue('');
+    expect(screen.getByRole('link', { name: other.title })).toBeInTheDocument();
+
+    await user.type(search, ' TORRE ');
+    expect(screen.getByRole('link', { name: session.title })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: related.title })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: other.title })).not.toBeInTheDocument();
+
+    await user.selectOptions(category, 'tactics');
+    expect(screen.getByRole('link', { name: related.title })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: session.title })).not.toBeInTheDocument();
+
+    await user.clear(search);
+    await user.type(search, 'peones');
+    expect(screen.getByText('No hay estudios que coincidan con los filtros.')).toBeInTheDocument();
+    await user.selectOptions(category, all);
+    expect(screen.getByRole('link', { name: other.title })).toBeInTheDocument();
 });
 
 test('shows loading and an empty session list', async () => {
@@ -64,12 +93,12 @@ test('shows loading and an empty session list', async () => {
     }));
 
     try {
-        expect(await screen.findByText('Cargando sesiones...')).toBeInTheDocument();
+        expect(await screen.findByText('Cargando estudios...')).toBeInTheDocument();
     } finally {
         finishRequest();
     }
 
-    expect(await screen.findByText('Todavía no tienes sesiones de entrenamiento.')).toBeInTheDocument();
+    expect(await screen.findByText('Todavía no tienes estudios.')).toBeInTheDocument();
 });
 
 test('shows a session list error and a forbidden detail error', async () => {
@@ -79,9 +108,9 @@ test('shows a session list error and a forbidden detail error', async () => {
         http.get(sessionsUrl, () => new HttpResponse(null, { status: 500 })),
     );
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('No tienes permiso para ver esta sesión.');
-    await user.click(screen.getByRole('link', { name: 'Volver a sesiones' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudieron cargar las sesiones.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('No tienes permiso para ver este estudio.');
+    await user.click(screen.getByRole('link', { name: 'Volver a estudios' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudieron cargar los estudios.');
 });
 
 test('creates a session using the OpenAPI categories and refreshes the list', async () => {
@@ -98,15 +127,16 @@ test('creates a session using the OpenAPI categories and refreshes the list', as
         }),
     );
 
-    await user.click(await screen.findByRole('button', { name: 'Crear sesión' }));
-    const category = screen.getByLabelText('Categoría');
+    await user.click(await screen.findByRole('button', { name: 'Crear estudio' }));
+    const form = within(screen.getByRole('dialog', { name: 'Nuevo estudio' }));
+    const category = form.getByLabelText('Categoría');
     expect(within(category).getAllByRole('option').slice(1).map((option) => option.getAttribute('value')))
         .toEqual(['opening', 'middlegame', 'endgame', 'tactics', 'strategy']);
-    await user.type(screen.getByLabelText('Título'), 'Apertura italiana');
+    await user.type(form.getByLabelText('Título'), 'Apertura italiana');
     await user.selectOptions(category, 'opening');
-    await user.type(screen.getByLabelText('Descripción'), 'Revisar la línea principal.');
-    await user.type(screen.getByLabelText('Recurso'), 'https://example.com/italiana');
-    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    await user.type(form.getByLabelText('Descripción'), 'Revisar la línea principal.');
+    await user.type(form.getByLabelText('Recurso'), 'https://example.com/italiana');
+    await user.click(form.getByRole('button', { name: 'Guardar' }));
 
     expect(await screen.findByRole('link', { name: 'Apertura italiana' })).toBeInTheDocument();
     expect(submitted).toEqual({
@@ -128,16 +158,17 @@ test('validates required fields and displays server field errors without losing 
         }, { status: 422 });
     }));
 
-    await user.click(await screen.findByRole('button', { name: 'Crear sesión' }));
-    const title = screen.getByLabelText('Título');
-    const resource = screen.getByLabelText('Recurso');
-    const submit = screen.getByRole('button', { name: 'Guardar' });
+    await user.click(await screen.findByRole('button', { name: 'Crear estudio' }));
+    const form = within(screen.getByRole('dialog', { name: 'Nuevo estudio' }));
+    const title = form.getByLabelText('Título');
+    const resource = form.getByLabelText('Recurso');
+    const submit = form.getByRole('button', { name: 'Guardar' });
     expect(title).toBeRequired();
-    expect(screen.getByLabelText('Categoría')).toBeRequired();
+    expect(form.getByLabelText('Categoría')).toBeRequired();
     await user.click(submit);
     expect(requests).toBe(0);
     await user.type(title, 'Táctica');
-    await user.selectOptions(screen.getByLabelText('Categoría'), 'tactics');
+    await user.selectOptions(form.getByLabelText('Categoría'), 'tactics');
     await user.type(resource, 'no-es-url');
     await user.click(submit);
     expect(resource).toBeInvalid();
@@ -167,7 +198,8 @@ test('updates the session and clears optional fields in both detail and list cac
         }),
     );
 
-    await user.click(await screen.findByRole('button', { name: 'Editar sesión' }));
+    await user.click(await screen.findByRole('button', { name: 'Acciones del estudio' }));
+    await user.click(screen.getByRole('button', { name: 'Editar estudio' }));
     const title = screen.getByLabelText('Título');
     expect(title).toHaveValue(session.title);
     await user.clear(title);
@@ -179,8 +211,8 @@ test('updates the session and clears optional fields in both detail and list cac
     expect(await screen.findByRole('heading', { name: 'Finales prácticos', level: 1 })).toBeInTheDocument();
     expect(submitted).toEqual({ title: 'Finales prácticos', category: 'endgame', description: null, resource: null });
     expect(screen.queryByText(session.description)).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: session.resource })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('link', { name: 'Volver a sesiones' }));
+    expect(screen.queryByRole('link', { name: 'Abrir recurso original' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Volver a estudios' }));
     expect(await screen.findByRole('link', { name: 'Finales prácticos' })).toBeInTheDocument();
 });
 
@@ -195,14 +227,16 @@ test('confirms before deleting and removes the detail from the cache', async () 
         }),
     );
 
-    const trigger = await screen.findByRole('button', { name: 'Eliminar sesión' });
+    const trigger = await screen.findByRole('button', { name: 'Acciones del estudio' });
     await user.click(trigger);
+    await user.click(screen.getByRole('button', { name: 'Eliminar estudio' }));
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancelar' }));
     expect(requests).toBe(0);
     await user.click(trigger);
+    await user.click(screen.getByRole('button', { name: 'Eliminar estudio' }));
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirmar eliminación' }));
 
-    expect(await screen.findByText('Todavía no tienes sesiones de entrenamiento.')).toBeInTheDocument();
+    expect(await screen.findByText('Todavía no tienes estudios.')).toBeInTheDocument();
     expect(requests).toBe(1);
     expect(queryClient.getQueryState(getGetTrainingSessionQueryKey(7))).toBeUndefined();
 });
@@ -210,10 +244,11 @@ test('confirms before deleting and removes the detail from the cache', async () 
 test('shows the API deletion conflict and keeps the session available', async () => {
     const { user } = renderPage('/training-sessions/7');
     server.use(http.delete(`${sessionsUrl}/7`, () => new HttpResponse(null, { status: 409 })));
-    await user.click(await screen.findByRole('button', { name: 'Eliminar sesión' }));
+    await user.click(await screen.findByRole('button', { name: 'Acciones del estudio' }));
+    await user.click(screen.getByRole('button', { name: 'Eliminar estudio' }));
     const dialog = within(screen.getByRole('dialog'));
     await user.click(dialog.getByRole('button', { name: 'Confirmar eliminación' }));
 
-    expect(await dialog.findByRole('alert')).toHaveTextContent('La sesión está vinculada a un workspace o tiene respuestas.');
+    expect(await dialog.findByRole('alert')).toHaveTextContent('El estudio está vinculado a un aula o tiene respuestas.');
     expect(screen.getByRole('heading', { name: session.title, level: 1 })).toBeInTheDocument();
 });

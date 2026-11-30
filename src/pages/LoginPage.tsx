@@ -48,9 +48,9 @@ export function LoginPage() {
     
 	return (
         <Card>
-            <h2 className="text-xl font-semibold">
+            <h1 className="page-title">
                 Iniciar sesión
-            </h2>
+            </h1>
 
             <p className="mt-2 text-sm text-muted">
                 Accede a tu cuenta de EloMetrics.

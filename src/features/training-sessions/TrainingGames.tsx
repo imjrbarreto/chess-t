@@ -1,4 +1,6 @@
-import { useId, useState } from 'react';
+import { StateMessage } from '../../components/ui/StateMessage';
+import { useId, useMemo, useState } from 'react';
+import { ChessKnight, ChevronDown, FileCode, Plus, Trash2 } from 'lucide-react';
 import type { ReactNode, SubmitEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
@@ -10,72 +12,102 @@ import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
-import { Select } from '../../components/ui/Select';
+import { ActionMenu } from '../../components/ui/ActionMenu';
+import { FormModal } from '../../components/ui/FormModal';
+import { Modal } from '../../components/ui/Modal';
 
 const maxPgnLength = 50_000;
+
+function playerNames(pgn: string) {
+    const names: Partial<Record<'White' | 'Black', string>> = {};
+    for (const match of pgn.matchAll(/^\s*\[(White|Black)\s+"((?:[^"\\]|\\.)*)"\s*\]/gm)) {
+        const name = match[2].replace(/\\(["\\])/g, '$1').trim();
+        if (name && name !== '?' && name !== '-') names[match[1] as 'White' | 'Black'] = name;
+    }
+    return [names.White, names.Black].filter(Boolean).join(' · ');
+}
 
 export function TrainingGames({
     games = [],
     children,
     allowEngine = false,
-    renderActions,
+    onDelete,
+    mutationPending,
 }: {
     games?: TrainingGame[];
     children?: ReactNode;
     allowEngine?: boolean;
-    renderActions?: (game: TrainingGame, index: number) => ReactNode;
+    onDelete?: (game: TrainingGame, number: number) => void;
+    mutationPending?: boolean;
 }) {
-    const selectId = useId();
+    const listId = useId();
+    const [expanded, setExpanded] = useState(false);
     const [selectedId, setSelectedId] = useState<number>();
-    const selectedGame = games.find((game) => game.id === selectedId) ?? games[0];
+    const [original, setOriginal] = useState<{ title: string; pgn: string }>();
+    const entries = useMemo(() => games.map((game, index) => ({
+        game, title: `Partida ${index + 1}`, players: playerNames(game.pgn),
+    })), [games]);
+    const selected = entries.find(({ game }) => game.id === selectedId) ?? entries[0];
 
     return (
-        <Card className="@container min-w-0 space-y-5">
-            <h2 className="text-xl font-semibold tracking-tight">Partidas</h2>
+        <div className="study-layout">
+            <Card className="flex min-w-0 flex-col gap-3 p-3! xl:p-4!">
+                <div className="flex flex-wrap items-center justify-between gap-2 lg:block">
+                    <h2 className="panel-title lg:text-lg xl:text-xl">
+                        <ChessKnight size={20} className="shrink-0 text-primary" aria-hidden="true" />
+                        Partidas ({entries.length})
+                    </h2>
+                    {selected && (
+                        <Button variant="secondary" className="min-w-0 justify-between text-left lg:hidden" aria-expanded={expanded} aria-controls={listId} onClick={() => setExpanded(!expanded)}>
+                            <span className="wrap-anywhere">{selected.title}</span>
+                            <ChevronDown size={16} className="shrink-0" aria-hidden="true" />
+                        </Button>
+                    )}
+                </div>
+                {selected ? (
+                    <ul id={listId} role="list" aria-label="Partidas del estudio" className={`${expanded ? 'block' : 'hidden'} study-game-list min-w-0 space-y-2 overflow-y-auto overscroll-y-contain p-1 lg:block`}>
+                        {entries.map(({ game, title, players }, index) => {
+                            const active = selected.game.id === game.id;
+                            return (
+                                <li key={game.id} className={`relative rounded-lg border ${active ? 'border-primary bg-rose-paper' : 'border-border bg-background'}`}>
+                                    <button
+                                        type="button"
+                                        className="flex min-h-12 w-full items-start rounded-lg py-2.5 pr-13 pl-3 text-left hover:text-primary"
+                                        aria-label={players ? `${title} ${players}` : title}
+                                        aria-current={active ? 'true' : undefined}
+                                        onClick={() => setSelectedId(game.id)}
+                                    >
+                                        <span className="min-w-0 wrap-anywhere">
+                                            <span className="block text-sm font-bold">{title}</span>
+                                            {players && <span className="block text-xs text-muted">{players}</span>}
+                                        </span>
+                                    </button>
+                                    <ActionMenu inline label={`Acciones de ${title.toLowerCase()}`} actions={[
+                                        { label: 'Ver PGN original', Icon: FileCode, run: () => setOriginal({ title, pgn: game.pgn }) },
+                                        ...(onDelete ? [{ label: `Eliminar partida ${index + 1}`, Icon: Trash2, destructive: true, disabled: mutationPending, run: () => onDelete(game, index + 1) }] : []),
+                                    ]} />
+                                </li>
+                            );
+                        })}
+                    </ul>
+                ) : <StateMessage>Todavía no hay partidas.</StateMessage>}
+                {children}
+            </Card>
 
-            {selectedGame && (
-                <>
-                    <Select
-                        id={selectId}
-                        label="Seleccionar partida"
-                        value={selectedGame.id}
-                        onChange={(event) => setSelectedId(Number(event.target.value))}
-                    >
-                        {games.map((game, index) => (
-                            <option key={game.id} value={game.id}>Partida {index + 1}</option>
-                        ))}
-                    </Select>
-                    <ChessGameViewer key={selectedGame.id} pgn={selectedGame.pgn} allowEngine={allowEngine} />
-                </>
+            {selected && <ChessGameViewer key={selected.game.id} pgn={selected.game.pgn} allowEngine={allowEngine} study />}
+            {original && (
+                <Modal title={`PGN original · ${original.title}`} onClose={() => setOriginal(undefined)}>
+                    <pre tabIndex={0} className="max-h-[55dvh] overflow-auto rounded-lg border border-border bg-background p-3 font-mono text-sm wrap-anywhere whitespace-pre-wrap">{original.pgn}</pre>
+                </Modal>
             )}
-
-            {games.length === 0 ? (
-                <p className="text-sm text-muted">Todavía no hay partidas.</p>
-            ) : (
-                <ul className="space-y-3">
-                    {games.map((game, index) => (
-                        <li key={game.id} className="min-w-0 rounded-lg border border-border p-4">
-                            <div className="grid gap-2 @min-[22rem]:flex @min-[22rem]:items-center @min-[22rem]:justify-between">
-                                <h3 className="text-sm font-semibold">Partida {index + 1}</h3>
-                                {renderActions?.(game, index)}
-                            </div>
-                            <details className="mt-3 text-sm text-muted">
-                                <summary className="cursor-pointer">Ver PGN original</summary>
-                                <pre className="mt-2 wrap-anywhere whitespace-pre-wrap">{game.pgn}</pre>
-                            </details>
-                        </li>
-                    ))}
-                </ul>
-            )}
-
-            {children}
-        </Card>
+        </div>
     );
 }
 
 export function EditableTrainingGames({ sessionId, games }: { sessionId: number; games?: TrainingGame[] }) {
     const queryClient = useQueryClient();
     const inputId = useId();
+    const [addOpen, setAddOpen] = useState(false);
     const [pgn, setPgn] = useState('');
     const [validationError, setValidationError] = useState<string>();
     const [gameToDelete, setGameToDelete] = useState<{ id: number; number: number }>();
@@ -112,61 +144,64 @@ export function EditableTrainingGames({ sessionId, games }: { sessionId: number;
         }
 
         createGame.mutate({ trainingSession: sessionId, data: { pgn } }, {
-            onSuccess: () => setPgn(''),
+            onSuccess: () => {
+                setPgn('');
+                setAddOpen(false);
+            },
         });
     }
 
     return (
-        <TrainingGames games={games} allowEngine renderActions={(game, index) => (
-            <Button
-                variant="destructive"
-                aria-label={`Eliminar partida ${index + 1}`}
-                disabled={createGame.isPending}
-                onClick={() => setGameToDelete({ id: game.id, number: index + 1 })}
-            >
-                Eliminar partida
-            </Button>
-        )}>
-            <form className="grid gap-3" onSubmit={handleSubmit}>
-                <div className="flex flex-col gap-1.5">
-                    <label htmlFor={inputId} className="text-sm font-medium">PGN</label>
-                    <textarea
-                        id={inputId}
-                        name="pgn"
-                        rows={5}
-                        value={pgn}
-                        disabled={isPending}
-                        aria-invalid={Boolean(pgnError)}
-                        aria-describedby={pgnError ? `${inputId}-error` : undefined}
-                        className="w-full resize-y rounded-lg border border-border bg-surface px-3 py-2 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 aria-invalid:border-destructive"
-                        onChange={(event) => {
-                            setPgn(event.target.value);
-                            setValidationError(undefined);
-                            if (createGame.isError) createGame.reset();
-                        }}
-                    />
-                    {pgnError && (
-                        <p id={`${inputId}-error`} role="alert" className="text-sm text-destructive">{pgnError}</p>
-                    )}
-                </div>
-
-                {createGame.isError && response?.status !== 422 && (
-                    <Alert variant="destructive">
-                        {response?.status === 403
-                            ? 'No tienes permiso para añadir partidas a esta sesión.'
-                            : 'No se pudo añadir la partida.'}
-                    </Alert>
-                )}
-
-                <Button type="submit" className="@min-[22rem]:justify-self-end" disabled={isPending}>
-                    {createGame.isPending ? 'Añadiendo partida...' : 'Añadir partida'}
+        <>
+            <TrainingGames games={games} allowEngine mutationPending={isPending} onDelete={(game, number) => setGameToDelete({ id: game.id, number })}>
+                <Button className="mt-auto w-full" onClick={() => setAddOpen(true)} disabled={deleteGame.isPending}>
+                    <Plus size={18} aria-hidden="true" /> Añadir partida
                 </Button>
-            </form>
+            </TrainingGames>
+            {addOpen && (
+                <FormModal title="Añadir partida" pending={createGame.isPending} onSubmit={handleSubmit} submitLabel="Añadir partida" pendingLabel="Añadiendo partida..." onCancel={() => {
+                    setPgn('');
+                    setValidationError(undefined);
+                    createGame.reset();
+                    setAddOpen(false);
+                }}>
+                    <div className="flex flex-col gap-1.5">
+                        <label htmlFor={inputId} className="text-sm font-medium">PGN</label>
+                        <textarea
+                            data-modal-focus
+                            id={inputId}
+                            name="pgn"
+                            rows={5}
+                            value={pgn}
+                            disabled={isPending}
+                            aria-invalid={Boolean(pgnError)}
+                            aria-describedby={pgnError ? `${inputId}-error` : undefined}
+                            className="ui-field resize-y"
+                            onChange={(event) => {
+                                setPgn(event.target.value);
+                                setValidationError(undefined);
+                                if (createGame.isError) createGame.reset();
+                            }}
+                        />
+                        {pgnError && (
+                            <p id={`${inputId}-error`} role="alert" className="text-sm text-destructive">{pgnError}</p>
+                        )}
+                    </div>
+
+                    {createGame.isError && response?.status !== 422 && (
+                        <Alert variant="destructive">
+                            {response?.status === 403
+                                ? 'No tienes permiso para añadir partidas a este estudio.'
+                                : 'No se pudo añadir la partida.'}
+                        </Alert>
+                    )}
+                </FormModal>
+            )}
 
             {gameToDelete && (
                 <ConfirmDialog
                     title="Eliminar partida"
-                    description={`Se eliminará la partida ${gameToDelete.number} de la sesión.`}
+                    description={`Se eliminará la partida ${gameToDelete.number} del estudio.`}
                     isPending={deleteGame.isPending}
                     error={deleteGame.isError ? 'No se pudo eliminar la partida.' : undefined}
                     onConfirm={() => {
@@ -181,6 +216,6 @@ export function EditableTrainingGames({ sessionId, games }: { sessionId: number;
                     }}
                 />
             )}
-        </TrainingGames>
+        </>
     );
 }

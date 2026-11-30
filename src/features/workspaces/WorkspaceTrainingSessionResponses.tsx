@@ -1,5 +1,6 @@
-import { useId, useState } from 'react';
-import type { SubmitEvent } from 'react';
+import { StateMessage } from '../../components/ui/StateMessage';
+import { useId, useRef, useState } from 'react';
+import type { RefObject, SubmitEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import type { ValidationError } from '../../api/generated/models';
@@ -12,6 +13,7 @@ import { useGetWorkspace } from '../../api/generated/workspaces/workspaces';
 import { useAuth } from '../../auth/useAuth';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
+import { FormModal } from '../../components/ui/FormModal';
 import { Card } from '../../components/ui/Card';
 
 const maxContentLength = 10_000;
@@ -20,17 +22,18 @@ function getSubmissionError(error: unknown) {
     if (isAxiosError<ValidationError>(error)) {
         switch (error.response?.status) {
             case 403: return 'No tienes permiso para enviar una respuesta.';
-            case 404: return 'No se encontró la sesión en este workspace.';
+            case 404: return 'No se encontró el estudio en esta aula.';
             case 422: return error.response.data?.errors?.content?.[0] ?? 'Revisa el contenido de tu respuesta.';
         }
     }
     return 'No se pudo enviar la respuesta.';
 }
 
-function Responses({ workspaceId, sessionId }: { workspaceId: number; sessionId: number }) {
+function Responses({ workspaceId, sessionId, headingRef }: { workspaceId: number; sessionId: number; headingRef: RefObject<HTMLHeadingElement | null> }) {
     const { user } = useAuth();
     const queryClient = useQueryClient();
     const id = useId();
+    const [open, setOpen] = useState(false);
     const [draft, setDraft] = useState('');
     const workspaceQuery = useGetWorkspace(workspaceId, { query: { retry: false } });
     const responsesQuery = useListTrainingSessionResponses(workspaceId, sessionId, { query: { retry: false } });
@@ -50,18 +53,18 @@ function Responses({ workspaceId, sessionId }: { workspaceId: number; sessionId:
                 {status === 403
                     ? 'No tienes permiso para ver las respuestas.'
                     : status === 404
-                        ? 'No se encontraron las respuestas de esta sesión.'
+                        ? 'No se encontraron las respuestas de este estudio.'
                         : 'No se pudieron cargar las respuestas.'}
             </Alert>
         );
     }
 
     if (workspaceQuery.isError) {
-        return <Alert variant="destructive">No se pudieron verificar tus permisos en el workspace.</Alert>;
+        return <Alert variant="destructive">No se pudieron verificar tus permisos en el aula.</Alert>;
     }
 
     if (workspaceQuery.isPending || responsesQuery.isPending) {
-        return <p role="status" className="text-sm text-muted">Cargando respuestas...</p>;
+        return <StateMessage pending>Cargando respuestas...</StateMessage>;
     }
 
     const responses = responsesQuery.data.data;
@@ -86,32 +89,46 @@ function Responses({ workspaceId, sessionId }: { workspaceId: number; sessionId:
         const error = submitResponse.isError ? getSubmissionError(submitResponse.error) : undefined;
 
         return (
-            <form className="grid gap-3" onSubmit={handleSubmit}>
-                <p id={`${id}-help`} className="text-sm text-muted">
-                    Podrás consultar las demás respuestas después de enviar la tuya.
-                </p>
-                <div className="flex flex-col gap-1.5">
-                    <label htmlFor={id} className="text-sm font-medium">Tu respuesta</label>
-                    <textarea
-                        id={id}
-                        value={draft}
-                        onChange={(event) => {
-                            setDraft(event.currentTarget.value);
-                            if (submitResponse.isError) submitResponse.reset();
-                        }}
-                        rows={4}
-                        required
-                        maxLength={maxContentLength}
-                        disabled={submitResponse.isPending}
-                        aria-describedby={`${id}-help${error ? ` ${id}-error` : ''}`}
-                        className="w-full resize-y rounded-lg border border-border bg-surface px-3 py-2 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-                    />
-                </div>
-                {error && <Alert id={`${id}-error`} variant="destructive">{error}</Alert>}
-                <Button type="submit" className="sm:justify-self-start" disabled={!validContent || submitResponse.isPending}>
-                    {submitResponse.isPending ? 'Enviando respuesta...' : 'Enviar respuesta'}
-                </Button>
-            </form>
+            <>
+                <Button onClick={() => setOpen(true)}>Redactar respuesta</Button>
+                {open && <FormModal
+                    title="Tu respuesta"
+                    onSubmit={handleSubmit}
+                    submitLabel="Enviar respuesta"
+                    pendingLabel="Enviando respuesta..."
+                    disabled={!validContent}
+                    pending={submitResponse.isPending}
+                    restoreFocusRef={headingRef}
+                    onCancel={() => {
+                        setDraft('');
+                        submitResponse.reset();
+                        setOpen(false);
+                    }}
+                >
+                    <p id={`${id}-help`} className="text-sm text-muted">
+                        Podrás consultar las demás respuestas después de enviar la tuya.
+                    </p>
+                    <div className="flex flex-col gap-1.5">
+                        <label htmlFor={id} className="text-sm font-medium">Tu respuesta</label>
+                        <textarea
+                            data-modal-focus
+                            id={id}
+                            value={draft}
+                            onChange={(event) => {
+                                setDraft(event.currentTarget.value);
+                                if (submitResponse.isError) submitResponse.reset();
+                            }}
+                            rows={4}
+                            required
+                            maxLength={maxContentLength}
+                            disabled={submitResponse.isPending}
+                            aria-describedby={`${id}-help${error ? ` ${id}-error` : ''}`}
+                            className="ui-field resize-y"
+                        />
+                    </div>
+                    {error && <Alert id={`${id}-error`} variant="destructive">{error}</Alert>}
+                </FormModal>}
+            </>
         );
     }
 
@@ -120,7 +137,7 @@ function Responses({ workspaceId, sessionId }: { workspaceId: number; sessionId:
     }
 
     if (responses.length === 0) {
-        return <p className="text-sm text-muted">Todavía no hay respuestas.</p>;
+        return <StateMessage>Todavía no hay respuestas.</StateMessage>;
     }
 
     return (
@@ -138,10 +155,12 @@ function Responses({ workspaceId, sessionId }: { workspaceId: number; sessionId:
 }
 
 export function WorkspaceTrainingSessionResponses({ workspaceId, sessionId }: { workspaceId: number; sessionId: number }) {
+    const headingRef = useRef<HTMLHeadingElement>(null);
+
     return (
         <Card className="space-y-4">
-            <h2 className="text-lg font-semibold">Respuestas</h2>
-            <Responses key={`${workspaceId}/${sessionId}`} workspaceId={workspaceId} sessionId={sessionId} />
+            <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold">Respuestas</h2>
+            <Responses key={`${workspaceId}/${sessionId}`} workspaceId={workspaceId} sessionId={sessionId} headingRef={headingRef} />
         </Card>
     );
 }

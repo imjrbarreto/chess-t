@@ -80,18 +80,20 @@ test('starts at the initial position when selecting another session game', async
     const user = userEvent.setup();
     render(<TrainingGames games={[
         { id: 1, training_session_id: 7, pgn: '1. e4 e5 *' },
-        { id: 2, training_session_id: 7, pgn: customPgn },
+        { id: 2, training_session_id: 7, pgn: `[White "Ana"]\n[Black "Luis"]\n${customPgn}` },
     ]} />);
     await user.click(screen.getByRole('button', { name: 'Final' }));
     expect(screen.getByTestId('tablero')).toHaveAttribute('data-position', afterE5);
 
-    const picker = screen.getByRole('combobox', { name: 'Seleccionar partida' });
-    await user.selectOptions(picker, '2');
+    const games = within(screen.getByRole('list', { name: 'Partidas del estudio' }));
+    const second = games.getByRole('button', { name: 'Partida 2 Ana · Luis' });
+    await user.click(second);
+    expect(second).toHaveAttribute('aria-current', 'true');
     expect(screen.getByTestId('tablero')).toHaveAttribute('data-position', fen);
     expect(screen.getByRole('button', { name: '17... e5' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '1. e4' })).not.toBeInTheDocument();
 
-    await user.selectOptions(picker, '1');
+    await user.click(games.getByRole('button', { name: 'Partida 1' }));
     expect(screen.getByTestId('tablero')).toHaveAttribute('data-position', start);
 });
 

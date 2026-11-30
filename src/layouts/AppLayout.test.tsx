@@ -34,9 +34,7 @@ test('renders the dashboard inside the authenticated layout with an active navig
     const header = await screen.findByRole('banner');
 
     expect(within(header).getByText('EloMetrics')).toBeInTheDocument();
-    expect(within(header).getByText('Test User')).toBeInTheDocument();
-    expect(within(header).getByRole('button', { name: 'Cerrar sesión' }))
-        .toBeEnabled();
+    expect(within(header).getByRole('button', { name: 'Menú de usuario' })).toHaveTextContent('TU');
 
     const sidebar = screen.getByRole('complementary');
     const navigation = within(sidebar).getByRole('navigation', {
@@ -44,12 +42,12 @@ test('renders the dashboard inside the authenticated layout with an active navig
     });
 
     expect(within(navigation).getByRole('link', {
-        name: 'Dashboard',
+        name: 'Inicio',
         current: 'page',
     })).toHaveAttribute('href', '/dashboard');
 
     expect(await within(screen.getByRole('main')).findByRole('heading', {
-        name: 'Dashboard',
+        name: 'Hola, Test User',
         level: 1,
     })).toBeInTheDocument();
 });
@@ -82,7 +80,7 @@ test('opens the mobile menu and closes it with Escape or after navigating', asyn
     expect(sidebar).not.toHaveClass('hidden');
 
     const dashboard = within(sidebar).getByRole('link', {
-        name: 'Dashboard',
+        name: 'Inicio',
     });
 
     expect(dashboard).not.toHaveAttribute('aria-current');

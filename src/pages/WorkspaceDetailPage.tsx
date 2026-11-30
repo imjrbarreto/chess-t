@@ -1,10 +1,12 @@
+import { StateMessage } from '../components/ui/StateMessage';
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Alert } from '../components/ui/Alert';
 import { workspaceStatuses, workspaceRoles } from '../features/workspaces/workspaceLabels';
+import { ActionMenu } from '../components/ui/ActionMenu';
 import { Button } from '../components/ui/Button';
-import { Pencil, Trash2 } from 'lucide-react';
+import { CalendarDays, ChessRook, Pencil, Trash2, Users } from 'lucide-react';
 import { useId, useState } from 'react';
 import { WorkspaceMembers } from '../features/workspaces/WorkspaceMembers';
 import { WorkspaceTrainingSessions } from '../features/workspaces/WorkspaceTrainingSessions';
@@ -20,13 +22,13 @@ import {
     getGetWorkspaceQueryKey,
 } from '../api/generated/workspaces/workspaces';
 
-const tabs = ['General', 'Miembros', 'Sesiones'] as const;
-const tabParams = ['general', 'members', 'sessions'] as const;
+const tabs = ['Estudios', 'Miembros'] as const;
+const tabParams = ['sessions', 'members'] as const;
 
 export function WorkspaceDetailPage() {
     const tabsId = useId();
     const [searchParams, setSearchParams] = useSearchParams();
-    const selectedTab = tabs[tabParams.findIndex((tab) => tab === searchParams.get('tab'))] ?? 'General';
+    const selectedTab = tabs[tabParams.findIndex((tab) => tab === searchParams.get('tab'))] ?? 'Estudios';
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const deleteWorkspace = useDeleteWorkspace();
@@ -44,23 +46,26 @@ export function WorkspaceDetailPage() {
     });
 
     if (!validId) {
-        return <Alert variant="destructive">Workspace inválido.</Alert>;
+        return <Alert variant="destructive">Aula no válida.</Alert>;
     }
 
     if (workspaceQuery.isPending) {
-        return <p>Cargando workspace...</p>;
+        return <StateMessage pending>Cargando aula...</StateMessage>;
     }
 
     if (workspaceQuery.isError || !workspaceQuery.data) {
         return (
             <Alert variant="destructive">
-                No se pudo cargar el workspace.
+                No se pudo cargar el aula.
             </Alert>
         );
     }
 
     const workspace = workspaceQuery.data.data;
     const status = workspaceStatuses[workspace.status];
+    const description = 'description' in workspace && typeof workspace.description === 'string'
+        ? workspace.description.trim()
+        : undefined;
 
     function handleDelete() {
         deleteWorkspace.mutate(
@@ -93,19 +98,39 @@ export function WorkspaceDetailPage() {
     }
 
     return (
-        <div className="@container mx-auto max-w-6xl space-y-6">
-            <Link to="/workspaces" className="inline-flex min-h-10 items-center rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
-                Volver a workspaces
-            </Link>
+        <div className="@container mx-auto max-w-[100rem] space-y-4 sm:space-y-5">
+            <Link to="/workspaces" className="panel-link">Volver a aulas</Link>
 
-            <h1 className="text-3xl font-bold tracking-tight wrap-anywhere text-primary sm:text-4xl">
-                {workspace.title}
-            </h1>
+            <Card className="flex items-center gap-3 sm:gap-5 sm:py-4">
+                <span className="hidden size-14 shrink-0 place-items-center rounded-xl bg-rose-paper text-primary sm:grid">
+                    <ChessRook size={30} aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <h1 className="page-title">{workspace.title}</h1>
+                        <div className="flex flex-wrap gap-2">
+                            <Badge variant={status.variant}>{status.label}</Badge>
+                            <Badge>{workspaceRoles[workspace.role]}</Badge>
+                        </div>
+                    </div>
+                    {description && <p className="mt-2 text-sm text-muted wrap-anywhere whitespace-pre-line">{description}</p>}
+                </div>
+                {workspace.role === 'owner' && (
+                    <ActionMenu label="Acciones del aula" actions={[
+                        { label: 'Editar aula', Icon: Pencil, run: () => setShowEditForm(true) },
+                        { label: 'Eliminar aula', Icon: Trash2, destructive: true, run: () => setShowDeleteDialog(true) },
+                    ]} />
+                )}
+            </Card>
+
+            {showEditForm && workspace.role === 'owner' && (
+                <EditWorkspaceForm workspace={workspace} onCancel={() => setShowEditForm(false)} />
+            )}
 
             <div
                 role="tablist"
-                aria-label="Workspace"
-                className="flex flex-wrap gap-2 border-b border-border pb-2"
+                aria-label="Aula"
+                className="flex flex-wrap gap-2 border-b border-ink pb-2"
             >
                 {tabs.map((tab, index) => (
                     <Button
@@ -116,7 +141,7 @@ export function WorkspaceDetailPage() {
                         aria-controls={`${tabsId}-panel-${tab}`}
                         aria-selected={selectedTab === tab}
                         tabIndex={selectedTab === tab ? 0 : -1}
-                        className="aria-selected:border-primary aria-selected:bg-primary/10 aria-selected:text-primary"
+                        className="aria-selected:border-primary aria-selected:bg-primary aria-selected:text-white aria-selected:hover:bg-primary-hover"
                         onClick={() => setSearchParams((params) => {
                             const next = new URLSearchParams(params);
                             if (index === 0) next.delete('tab');
@@ -138,60 +163,10 @@ export function WorkspaceDetailPage() {
                             document.getElementById(`${tabsId}-tab-${nextTab}`)?.focus();
                         }}
                     >
+                        {tab === 'Estudios' ? <CalendarDays size={18} aria-hidden="true" /> : <Users size={18} aria-hidden="true" />}
                         {tab}
                     </Button>
                 ))}
-            </div>
-
-            <div
-                role="tabpanel"
-                id={`${tabsId}-panel-General`}
-                aria-labelledby={`${tabsId}-tab-General`}
-                hidden={selectedTab !== 'General'}
-                tabIndex={0}
-                className="space-y-4"
-            >
-                <Card>
-                    <div className="grid gap-5 @min-[48rem]:grid-cols-[minmax(0,1fr)_auto] @min-[48rem]:items-start">
-                        <div className="flex flex-wrap gap-2">
-                            <Badge variant={status.variant}>
-                                {status.label}
-                            </Badge>
-
-                            <Badge>
-                                {workspaceRoles[workspace.role]}
-                            </Badge>
-                        </div>
-
-                        {workspace.role === 'owner' && (
-                            <div className="grid gap-2 @min-[29rem]:flex @min-[29rem]:flex-wrap">
-                                <Button
-                                    variant="secondary"
-                                    className="flex items-center justify-center gap-2"
-                                    onClick={() => setShowEditForm(true)}
-                                >
-                                    <Pencil size={18} aria-hidden="true" />
-                                    Editar workspace
-                                </Button>
-
-                                <Button
-                                    variant="destructive"
-                                    className="flex items-center justify-center gap-2"
-                                    onClick={() => setShowDeleteDialog(true)}
-                                >
-                                    <Trash2 size={18} aria-hidden="true" />
-                                    Eliminar workspace
-                                </Button>
-                            </div>
-                        )}
-                    </div>
-                </Card>
-                {showEditForm && (
-                    <EditWorkspaceForm
-                        workspace={workspace}
-                        onCancel={() => setShowEditForm(false)}
-                    />
-                )}
             </div>
 
             <div
@@ -206,17 +181,17 @@ export function WorkspaceDetailPage() {
 
             <div
                 role="tabpanel"
-                id={`${tabsId}-panel-Sesiones`}
-                aria-labelledby={`${tabsId}-tab-Sesiones`}
-                hidden={selectedTab !== 'Sesiones'}
+                id={`${tabsId}-panel-Estudios`}
+                aria-labelledby={`${tabsId}-tab-Estudios`}
+                hidden={selectedTab !== 'Estudios'}
                 tabIndex={0}
             >
-                {selectedTab === 'Sesiones' && <WorkspaceTrainingSessions key={workspace.id} workspace={workspace} />}
+                {selectedTab === 'Estudios' && <WorkspaceTrainingSessions key={workspace.id} workspace={workspace} />}
             </div>
 
-            {showDeleteDialog && (
+            {showDeleteDialog && workspace.role === 'owner' && (
                 <ConfirmDialog
-                    title="Eliminar workspace"
+                    title="Eliminar aula"
                     description="Esta acción no se puede deshacer."
                     onConfirm={handleDelete}
                     onCancel={() => {
@@ -226,7 +201,7 @@ export function WorkspaceDetailPage() {
                     isPending={deleteWorkspace.isPending}
                     error={
                         deleteWorkspace.isError
-                            ? 'No se pudo eliminar el workspace.'
+                            ? 'No se pudo eliminar el aula.'
                             : undefined
                     }
                 />

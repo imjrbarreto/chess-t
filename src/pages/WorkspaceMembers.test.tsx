@@ -35,8 +35,8 @@ function renderWorkspace(role: WorkspaceRole = 'owner', members: Member[] = [own
 
 test('switches tabs with the keyboard and lists the owner and members with their roles', async () => {
     const { user } = renderWorkspace();
-    const general = await screen.findByRole('tab', { name: 'General', selected: true });
-    general.focus();
+    const sessions = await screen.findByRole('tab', { name: 'Estudios', selected: true });
+    sessions.focus();
     await user.keyboard('{ArrowRight}{Enter}');
 
     expect(screen.getByRole('tab', { name: 'Miembros', selected: true })).toHaveFocus();
@@ -45,7 +45,7 @@ test('switches tabs with the keyboard and lists the owner and members with their
     expect(rows[0]).toHaveTextContent(/Ana.*Propietario/);
     expect(rows[1]).toHaveTextContent(/Luis.*Estudiante/);
     expect(within(rows[0]).queryByRole('button')).not.toBeInTheDocument();
-    expect(within(panel).queryByRole('button', { name: 'Abandonar workspace' })).not.toBeInTheDocument();
+    expect(within(panel).queryByRole('button', { name: 'Abandonar aula' })).not.toBeInTheDocument();
 });
 
 test('adds a registered member and refreshes the member list', async () => {
@@ -59,14 +59,18 @@ test('adds a registered member and refreshes the member list', async () => {
     }));
 
     await user.click(await screen.findByRole('tab', { name: 'Miembros' }));
-    const email = await screen.findByLabelText('Correo electrónico');
+    const trigger = await screen.findByRole('button', { name: 'Añadir miembro' });
+    await user.click(trigger);
+    const form = within(screen.getByRole('dialog', { name: 'Añadir miembro' }));
+    const email = form.getByLabelText('Correo electrónico');
     await user.type(email, viewer.email);
     await user.selectOptions(screen.getByLabelText('Rol'), 'viewer');
-    await user.click(screen.getByRole('button', { name: 'Añadir miembro' }));
+    await user.click(form.getByRole('button', { name: 'Guardar' }));
 
     expect(await screen.findByText(viewer.name)).toBeInTheDocument();
     expect(submitted).toEqual({ email: viewer.email, role: 'viewer' });
-    await waitFor(() => expect(email).toHaveValue(''));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(trigger).toHaveFocus();
 });
 
 test('requires confirmation before removing a member and refreshes the list', async () => {
@@ -118,10 +122,10 @@ test('lets a non-owner leave using their own user ID and refreshes the workspace
     const panel = screen.getByRole('tabpanel', { name: 'Miembros' });
     expect(within(panel).queryByRole('button', { name: 'Añadir miembro' })).not.toBeInTheDocument();
     expect(within(panel).queryByRole('button', { name: /Eliminar a/ })).not.toBeInTheDocument();
-    await user.click(within(panel).getByRole('button', { name: 'Abandonar workspace' }));
+    await user.click(within(panel).getByRole('button', { name: 'Abandonar aula' }));
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirmar abandono' }));
 
-    expect(await screen.findByText('No tienes workspaces todavía.')).toBeInTheDocument();
+    expect(await screen.findByText('Todavía no tienes aulas.')).toBeInTheDocument();
     expect(left).toBe(true);
     expect(queryClient.getQueryState(getGetWorkspaceQueryKey(1))).toBeUndefined();
     expect(queryClient.getQueryState(getListWorkspaceMembersQueryKey(1))).toBeUndefined();
@@ -132,11 +136,11 @@ test('stays in the workspace when leaving returns 403', async () => {
     const { user } = renderWorkspace('student');
     server.use(http.delete(`${membersUrl}/2`, () => new HttpResponse(null, { status: 403 })));
     await user.click(await screen.findByRole('tab', { name: 'Miembros' }));
-    await user.click(await screen.findByRole('button', { name: 'Abandonar workspace' }));
+    await user.click(await screen.findByRole('button', { name: 'Abandonar aula' }));
     const dialog = within(screen.getByRole('dialog'));
     await user.click(dialog.getByRole('button', { name: 'Confirmar abandono' }));
 
-    expect(await dialog.findByRole('alert')).toHaveTextContent('No tienes permiso para abandonar este workspace.');
+    expect(await dialog.findByRole('alert')).toHaveTextContent('No tienes permiso para abandonar esta aula.');
     expect(screen.getByRole('heading', { name: 'Club' })).toBeInTheDocument();
     expect(screen.getByRole('list')).toHaveTextContent('Luis');
 });
@@ -159,12 +163,16 @@ test('keeps the form and list available when member mutations return 403', async
         http.delete(`${membersUrl}/2`, () => new HttpResponse(null, { status: 403 })),
     );
     await user.click(await screen.findByRole('tab', { name: 'Miembros' }));
-    const email = await screen.findByLabelText('Correo electrónico');
+    const trigger = await screen.findByRole('button', { name: 'Añadir miembro' });
+    await user.click(trigger);
+    const form = within(screen.getByRole('dialog', { name: 'Añadir miembro' }));
+    const email = form.getByLabelText('Correo electrónico');
     await user.type(email, viewer.email);
     await user.selectOptions(screen.getByLabelText('Rol'), 'viewer');
-    await user.click(screen.getByRole('button', { name: 'Añadir miembro' }));
+    await user.click(form.getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('No tienes permiso para añadir miembros.');
     expect(email).toHaveValue(viewer.email);
+    await user.click(form.getByRole('button', { name: 'Cancelar' }));
 
     await user.click(screen.getByRole('button', { name: 'Eliminar a Luis' }));
     const dialog = within(screen.getByRole('dialog'));
@@ -187,5 +195,5 @@ test('shows loading and empty member states', async () => {
     } finally {
         finishResponse();
     }
-    expect(await screen.findByText('No hay miembros en este workspace.')).toBeInTheDocument();
+    expect(await screen.findByText('No hay miembros en esta aula.')).toBeInTheDocument();
 });

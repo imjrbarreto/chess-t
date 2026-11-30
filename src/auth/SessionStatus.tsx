@@ -1,3 +1,4 @@
+import { StateMessage } from '../components/ui/StateMessage';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
 import { useAuth } from './useAuth';
@@ -16,5 +17,5 @@ export function SessionStatus() {
         );
     }
 
-    return <Alert>Comprobando la sesión…</Alert>;
+    return <StateMessage pending>Comprobando la sesión…</StateMessage>;
 }

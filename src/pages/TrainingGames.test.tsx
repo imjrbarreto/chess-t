@@ -48,19 +48,26 @@ test('adds the original PGN and refreshes the owning and linked details', async 
     queryClient.setQueryData(unrelatedKey, { data: { ...session, games } });
 
     const user = userEvent.setup();
-    const input = await screen.findByRole('textbox', { name: 'PGN' });
+    await user.click(await screen.findByRole('button', { name: 'Añadir partida' }));
+    const form = within(screen.getByRole('dialog', { name: 'Añadir partida' }));
+    const input = form.getByRole('textbox', { name: 'PGN' });
     expect(screen.getByText('Todavía no hay partidas.')).toBeInTheDocument();
     fireEvent.change(input, { target: { value: pgn } });
     try {
-        await user.click(screen.getByRole('button', { name: 'Añadir partida' }));
+        await user.click(form.getByRole('button', { name: 'Añadir partida' }));
         expect(screen.getByRole('button', { name: 'Añadiendo partida...' })).toBeDisabled();
         expect(input).toBeDisabled();
+        await user.keyboard('{Escape}');
+        expect(screen.getByRole('dialog', { name: 'Añadir partida' })).toBeInTheDocument();
     } finally {
         finish();
     }
 
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Añadir partida' })).not.toBeInTheDocument());
+    await user.click(await screen.findByRole('button', { name: 'Acciones de partida 1' }));
+    await user.click(screen.getByRole('button', { name: 'Ver PGN original' }));
     expect((await screen.findByText(/Comentario/, { selector: 'pre' })).textContent).toBe(pgn);
-    await waitFor(() => expect(input).toHaveValue(''));
+    await user.keyboard('{Escape}');
     expect(screen.getByRole('button', { name: 'Motor Stockfish' })).toHaveAttribute('aria-pressed', 'false');
     expect(create).toHaveBeenCalledExactlyOnceWith({ pgn });
     expect(queryClient.getQueryState(linkedKey)?.isInvalidated).toBe(true);
@@ -77,8 +84,10 @@ test('reports missing and invalid PGN and preserves the rejected draft', async (
     );
     renderDetail();
     const user = userEvent.setup();
-    const input = await screen.findByRole('textbox', { name: 'PGN' });
-    const submit = screen.getByRole('button', { name: 'Añadir partida' });
+    await user.click(await screen.findByRole('button', { name: 'Añadir partida' }));
+    const form = within(screen.getByRole('dialog', { name: 'Añadir partida' }));
+    const input = form.getByRole('textbox', { name: 'PGN' });
+    const submit = form.getByRole('button', { name: 'Añadir partida' });
     await user.click(submit);
     expect(screen.getByText('Introduce el PGN de la partida.')).toBeInTheDocument();
     expect(create).not.toHaveBeenCalled();
@@ -106,21 +115,23 @@ test('deletes only the selected game after confirmation and keeps it on failure'
     const linkedKey = getGetWorkspaceTrainingSessionQueryKey(2, 7);
     queryClient.setQueryData(linkedKey, { data: { ...session, games } });
     const user = userEvent.setup();
-    const button = await screen.findByRole('button', { name: 'Eliminar partida 2' });
+    const button = await screen.findByRole('button', { name: 'Acciones de partida 2' });
     await user.click(button);
+    await user.click(screen.getByRole('button', { name: 'Eliminar partida 2' }));
     const dialog = screen.getByRole('dialog', { name: 'Eliminar partida' });
     expect(remove).not.toHaveBeenCalled();
     await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
 
     await user.click(button);
+    await user.click(screen.getByRole('button', { name: 'Eliminar partida 2' }));
     await user.click(screen.getByRole('button', { name: 'Confirmar eliminación' }));
     expect(await screen.findByText('No se pudo eliminar la partida.')).toBeInTheDocument();
-    expect(screen.getByText('1. c4 *')).toBeInTheDocument();
+    expect(button).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Confirmar eliminación' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(screen.queryByText('1. c4 *')).not.toBeInTheDocument();
-    expect(screen.getByText(/Comentario/).textContent).toBe(pgn);
+    expect(button).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Acciones de partida 1' })).toBeInTheDocument();
     expect(queryClient.getQueryState(linkedKey)?.isInvalidated).toBe(true);
 });
 
@@ -131,7 +142,12 @@ test('shows games in the linked detail without modification controls', async () 
         http.get(api + linkedPath + '/responses', () => HttpResponse.json({ data: [] })),
     );
     renderDetail(linkedPath);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Acciones de partida 1' }));
+    expect(screen.queryByRole('button', { name: 'Eliminar partida 1' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ver PGN original' }));
     expect((await screen.findByText(/Comentario/, { selector: 'pre' })).textContent).toBe(pgn);
     expect(screen.queryByRole('textbox', { name: 'PGN' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /añadir partida|eliminar partida|motor stockfish/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /añadir partida|eliminar partida/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Motor Stockfish' })).toHaveAttribute('aria-pressed', 'false');
 });

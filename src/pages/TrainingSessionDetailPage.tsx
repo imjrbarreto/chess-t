@@ -1,3 +1,4 @@
+import { StateMessage } from '../components/ui/StateMessage';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -12,13 +13,11 @@ import {
 } from '../api/generated/training-sessions/training-sessions';
 import type { TrainingSessionDetailResource, TrainingSessionList } from '../api/generated/models';
 import { Alert } from '../components/ui/Alert';
-import { Badge } from '../components/ui/Badge';
-import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
+import { ActionMenu } from '../components/ui/ActionMenu';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EditableTrainingGames } from '../features/training-sessions/TrainingGames';
 import { TrainingSessionForm } from '../features/training-sessions/TrainingSessionForm';
-import { trainingCategoryLabels } from '../features/training-sessions/trainingSessionLabels';
+import { StudyHeader } from '../features/training-sessions/StudyHeader';
 
 function getStatus(error: unknown) {
     return isAxiosError(error) ? error.response?.status : undefined;
@@ -69,7 +68,7 @@ function TrainingSessionDetail({ id }: { id: number }) {
     }, [id, queryClient]);
 
     if (sessionQuery.isPending) {
-        return <p role="status" className="text-sm text-muted">Cargando sesión...</p>;
+        return <StateMessage pending>Cargando estudio...</StateMessage>;
     }
 
     if (sessionQuery.isError) {
@@ -77,68 +76,32 @@ function TrainingSessionDetail({ id }: { id: number }) {
         return (
             <Alert variant="destructive">
                 {status === 403
-                    ? 'No tienes permiso para ver esta sesión.'
+                    ? 'No tienes permiso para ver este estudio.'
                     : status === 404
-                        ? 'La sesión no existe.'
-                        : 'No se pudo cargar la sesión.'}
+                        ? 'El estudio no existe.'
+                        : 'No se pudo cargar el estudio.'}
             </Alert>
         );
     }
 
     const { data: session } = sessionQuery.data;
-    const { resource } = session;
     const deleteStatus = getStatus(deleteSession.error);
     const deleteError = deleteSession.isError
         ? deleteStatus === 409
-            ? 'La sesión está vinculada a un workspace o tiene respuestas.'
+            ? 'El estudio está vinculado a un aula o tiene respuestas.'
             : deleteStatus === 403
-                ? 'No tienes permiso para eliminar esta sesión.'
-                : 'No se pudo eliminar la sesión.'
+                ? 'No tienes permiso para eliminar este estudio.'
+                : 'No se pudo eliminar el estudio.'
         : undefined;
 
     return (
         <>
-            <Card className="space-y-5">
-                <div className="grid gap-5 @min-[48rem]:grid-cols-[minmax(0,1fr)_auto] @min-[48rem]:items-start">
-                    <div className="min-w-0">
-                        <h1 className="text-3xl font-bold tracking-tight wrap-anywhere text-primary sm:text-4xl">
-                            {session.title}
-                        </h1>
-                        <Badge className="mt-3">{trainingCategoryLabels[session.category]}</Badge>
-                    </div>
-
-                    <div className="grid gap-2 @min-[29rem]:flex @min-[29rem]:flex-wrap">
-                        <Button variant="secondary" className="flex items-center justify-center gap-2" onClick={() => setShowEditForm(true)}>
-                            <Pencil size={18} aria-hidden="true" />
-                            Editar sesión
-                        </Button>
-                        <Button
-                            variant="destructive"
-                            className="flex items-center justify-center gap-2"
-                            disabled={updateSession.isPending}
-                            onClick={() => setShowDeleteDialog(true)}
-                        >
-                            <Trash2 size={18} aria-hidden="true" />
-                            Eliminar sesión
-                        </Button>
-                    </div>
-                </div>
-
-                <dl className="grid gap-4 text-sm">
-                    <div>
-                        <dt className="font-semibold">Descripción</dt>
-                        <dd className="mt-1 wrap-anywhere whitespace-pre-wrap text-muted">{session.description || 'Sin descripción'}</dd>
-                    </div>
-                    <div>
-                        <dt className="font-semibold">Recurso</dt>
-                        <dd className="mt-1 wrap-anywhere text-muted">
-                            {resource && /^https?:\/\//i.test(resource) ? (
-                                <a href={resource} className="text-primary underline underline-offset-2">{resource}</a>
-                            ) : resource || 'Sin recurso'}
-                        </dd>
-                    </div>
-                </dl>
-            </Card>
+            <StudyHeader session={session} actions={
+                <ActionMenu label="Acciones del estudio" actions={[
+                    { label: 'Editar estudio', Icon: Pencil, run: () => setShowEditForm(true) },
+                    { label: 'Eliminar estudio', Icon: Trash2, destructive: true, disabled: updateSession.isPending, run: () => setShowDeleteDialog(true) },
+                ]} />
+            } />
 
             {showEditForm && (
                 <TrainingSessionForm
@@ -159,7 +122,7 @@ function TrainingSessionDetail({ id }: { id: number }) {
 
             {showDeleteDialog && (
                 <ConfirmDialog
-                    title="Eliminar sesión"
+                    title="Eliminar estudio"
                     description="Esta acción no se puede deshacer."
                     onConfirm={() => deleteSession.mutate({ trainingSession: id }, {
                         onSuccess: () => {
@@ -185,13 +148,13 @@ export function TrainingSessionDetailPage() {
     const validId = Number.isSafeInteger(sessionId) && sessionId > 0;
 
     return (
-        <div className="@container mx-auto max-w-6xl space-y-6">
-            <Link to="/training-sessions" className="inline-flex min-h-10 items-center rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
-                Volver a sesiones
+        <div className="@container mx-auto max-w-[110rem] space-y-3">
+            <Link to="/training-sessions" className="panel-link">
+                Volver a estudios
             </Link>
             {validId
                 ? <TrainingSessionDetail key={sessionId} id={sessionId} />
-                : <Alert variant="destructive">Sesión inválida.</Alert>}
+                : <Alert variant="destructive">Estudio inválido.</Alert>}
         </div>
     );
 }

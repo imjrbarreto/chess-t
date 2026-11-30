@@ -7,10 +7,10 @@ interface AlertProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const variants = {
-    info: 'border-blue-200 bg-blue-50 text-blue-800',
-    success: 'border-success/20 bg-success/10 text-success',
-    warning: 'border-amber-200 bg-amber-50 text-amber-800',
-    destructive: 'border-destructive/20 bg-destructive/10 text-destructive',
+    info: 'border-info bg-blue-paper text-info',
+    success: 'border-success bg-sage-paper text-success',
+    warning: 'border-warning bg-honey-paper text-warning',
+    destructive: 'border-destructive bg-rose-paper text-destructive',
 };
 
 export function Alert({

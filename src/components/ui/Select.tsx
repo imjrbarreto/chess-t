@@ -20,7 +20,7 @@ export function Select({
 
             <select
                 id={id}
-                className={`w-full rounded-lg border border-border bg-surface px-3 py-2 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 ${className}`}
+                className={`ui-field ${className}`}
                 {...props}
             >
                 {children}

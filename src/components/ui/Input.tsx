@@ -20,9 +20,7 @@ export function Input({
 
             <input
                 id={id}
-                className={`w-full rounded-lg border bg-surface px-3 py-2 outline-none focus:ring-2 focus:ring-primary/20 ${
-                    error ? 'border-destructive' : 'border-border focus:border-primary'
-                } ${className}`}
+                className={`ui-field ${className}`}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? `${id}-error` : undefined}
                 {...props}

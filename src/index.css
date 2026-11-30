@@ -1,19 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-    --color-primary: #722F37;
-    --color-primary-hover: #542229;
-
-    --color-background: #FAF9F7;
-    --color-surface: #FFFFFF;
-    --color-foreground: #262626;
-    --color-muted: #737373;
-    --color-border: #E5E5E5;
-
-    --color-success: #15803D;
-    --color-destructive: #DC2626;
-
-    --font-sans: "Inter Variable", sans-serif;
+    --color-primary: #800020;
+    --color-primary-hover: #630019;
+    --color-background: #F7F4ED;
+    --color-surface: #FFFBF3;
+    --color-foreground: #292724;
+    --color-muted: #625952;
+    --color-border: #B7AA99;
+    --color-ink: #4A4038;
+    --color-paper: #EFE8DB;
+    --color-rose-paper: #F3DFDA;
+    --color-sage-paper: #DCE6CD;
+    --color-honey-paper: #F3DFB6;
+    --color-lilac-paper: #E6DCEF;
+    --color-blue-paper: #DDE8EB;
+    --color-success: #355325;
+    --color-warning: #654214;
+    --color-info: #284C5B;
+    --color-purple: #533866;
+    --color-destructive: #A02331;
+    --color-destructive-hover: #811927;
+    --color-board-light: #F2E3C9;
+    --color-board-dark: #C7A47D;
+    --shadow-paper: 4px 4px 0 #D5C7B4;
+    --shadow-control: 2px 2px 0 #B7AA99;
+    --font-sans: "Space Grotesk Variable", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
 @layer base {
@@ -23,5 +36,113 @@
 
     body {
         @apply bg-background text-foreground font-sans antialiased;
+    }
+
+    :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 3px;
+    }
+
+    ::selection {
+        background: var(--color-rose-paper);
+        color: var(--color-primary);
+    }
+}
+
+@layer components {
+    .paper-grid {
+        background-image:
+            linear-gradient(to right, rgb(128 0 32 / 11%) 1px, transparent 1px),
+            linear-gradient(to bottom, rgb(128 0 32 / 11%) 1px, transparent 1px);
+        background-size: 18px 18px;
+    }
+
+    .ui-button {
+        @apply inline-flex min-h-10 max-w-full items-center justify-center gap-2 rounded-lg border border-ink px-4 py-2 text-center text-sm font-bold transition-colors;
+    }
+
+    .ui-button:disabled {
+        @apply cursor-not-allowed opacity-60;
+    }
+
+    .ui-button--primary {
+        @apply bg-primary text-white shadow-control enabled:hover:bg-primary-hover;
+    }
+
+    a.ui-button--primary:hover {
+        @apply bg-primary-hover;
+    }
+
+    .ui-button--secondary {
+        @apply bg-surface text-foreground enabled:hover:bg-paper;
+    }
+
+    .ui-button--destructive {
+        @apply bg-destructive text-white shadow-control enabled:hover:bg-destructive-hover;
+    }
+
+    .ui-field {
+        @apply w-full rounded-lg border border-ink bg-surface px-3 py-2 text-foreground focus:border-primary aria-invalid:border-destructive;
+    }
+
+    .ui-table {
+        @apply min-w-0 overflow-hidden rounded-lg border border-ink bg-surface text-sm;
+    }
+
+    .ui-nav-link {
+        @apply flex min-h-11 items-center gap-2.5 rounded-lg border border-transparent px-3 py-2 text-sm font-bold hover:bg-paper;
+    }
+
+    .ui-nav-link[aria-current="page"] {
+        @apply border-primary bg-primary text-white;
+    }
+
+    .page-title {
+        @apply text-3xl font-bold tracking-tight wrap-anywhere sm:text-4xl;
+    }
+
+    .panel-title {
+        @apply flex items-center gap-2.5 text-xl font-bold tracking-tight;
+    }
+
+    .panel-link {
+        @apply inline-flex min-h-10 items-center gap-2 text-sm font-bold text-primary hover:underline;
+    }
+}
+
+@layer components {
+    .study-layout,
+    .study-playback-grid {
+        @apply grid min-w-0 gap-3;
+    }
+
+    .study-playback {
+        @apply min-w-0;
+    }
+
+    .study-game-list,
+    .study-notation-list {
+        max-block-size: 18rem;
+    }
+
+    @media (width >= 48rem) and (orientation: landscape), (width >= 64rem) {
+        .study-playback-grid {
+            grid-template-columns: minmax(0, 1.7fr) minmax(14rem, 1fr);
+        }
+
+        .study-board {
+            max-inline-size: clamp(16rem, calc(100dvh - 19rem), 48rem);
+        }
+    }
+
+    @media (width >= 64rem) {
+        .study-layout {
+            grid-template-columns: clamp(10.5rem, 17vw, 17rem) minmax(0, 1fr);
+        }
+
+        .study-game-list,
+        .study-notation-list {
+            max-block-size: clamp(13rem, calc(100dvh - 23rem), 37rem);
+        }
     }
 }

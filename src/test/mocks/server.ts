@@ -8,6 +8,10 @@ export const server = setupServer(
         return HttpResponse.json({ data: [] });
     }),
 
+    http.get(`${apiUrl}/workspaces/:workspace/training-sessions`, () => {
+        return HttpResponse.json({ data: [] });
+    }),
+
     http.get(`${apiUrl}/training-sessions`, () => {
         return HttpResponse.json({ data: [] });
     }),

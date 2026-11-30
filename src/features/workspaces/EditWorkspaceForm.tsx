@@ -1,6 +1,5 @@
 import type { Workspace } from '../../api/generated/models';
-import { Button } from '../../components/ui/Button';
-import { Card } from '../../components/ui/Card';
+import { FormModal } from '../../components/ui/FormModal';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { workspaceStatuses } from './workspaceLabels';
@@ -20,7 +19,20 @@ export function EditWorkspaceForm({
     onCancel,
 }: EditWorkspaceFormProps) {
     const queryClient = useQueryClient();
-    const updateWorkspace = useUpdateWorkspace();
+    const updateWorkspace = useUpdateWorkspace({
+        mutation: {
+            onSuccess: async () => {
+                await Promise.all([
+                    queryClient.invalidateQueries({
+                        queryKey: getGetWorkspaceQueryKey(workspace.id),
+                    }),
+                    queryClient.invalidateQueries({
+                        queryKey: getListWorkspacesQueryKey(),
+                    }),
+                ]);
+            },
+        },
+    });
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -36,76 +48,45 @@ export function EditWorkspaceForm({
                 },
             },
             {
-                onSuccess: async () => {
-                    await Promise.all([
-                        queryClient.invalidateQueries({
-                            queryKey: getGetWorkspaceQueryKey(workspace.id),
-                        }),
-                        queryClient.invalidateQueries({
-                            queryKey: getListWorkspacesQueryKey(),
-                        }),
-                    ]);
-
-                    onCancel();
-                },
+                onSuccess: onCancel,
             },
         );
     }
     return (
-        <Card className="@container">
-            <h2 className="text-xl font-semibold tracking-tight">
-                Editar workspace
-            </h2>
+        <FormModal title="Editar aula" pending={updateWorkspace.isPending} onSubmit={handleSubmit} onCancel={onCancel}>
+            <div className="grid gap-4 @min-[34rem]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <Input
+                    id="title"
+                    name="title"
+                    data-modal-focus
+                    label="Nombre del aula"
+                    defaultValue={workspace.title}
+                    required
+                    maxLength={255}
+                    disabled={updateWorkspace.isPending}
+                />
 
-            <form onSubmit={handleSubmit} className="mt-5 grid gap-4">
-                <div className="grid gap-4 @min-[34rem]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-                    <Input
-                        id="title"
-                        name="title"
-                        label="Nombre del workspace"
-                        defaultValue={workspace.title}
-                        required
-                        maxLength={255}
-                    />
+                <Select
+                    id="status"
+                    name="status"
+                    label="Estado"
+                    defaultValue={workspace.status}
+                    disabled={updateWorkspace.isPending}
+                    required
+                >
+                    {Object.entries(workspaceStatuses).map(([value, status]) => (
+                        <option key={value} value={value}>
+                            {status.label}
+                        </option>
+                    ))}
+                </Select>
+            </div>
 
-                    <Select
-                        id="status"
-                        name="status"
-                        label="Estado"
-                        defaultValue={workspace.status}
-                        required
-                    >
-                        {Object.entries(workspaceStatuses).map(([value, status]) => (
-                            <option key={value} value={value}>
-                                {status.label}
-                            </option>
-                        ))}
-                    </Select>
-                </div>
-
-                {updateWorkspace.isError && (
-                    <Alert variant="destructive">
-                        No se pudo actualizar el workspace.
-                    </Alert>
-                )}
-
-                <div className="grid gap-3 @min-[22rem]:flex @min-[22rem]:justify-end">
-                    <Button
-                        variant="secondary"
-                        onClick={onCancel}
-                        disabled={updateWorkspace.isPending}
-                    >
-                        Cancelar
-                    </Button>
-
-                    <Button
-                        type="submit"
-                        disabled={updateWorkspace.isPending}
-                    >
-                        {updateWorkspace.isPending ? 'Guardando...' : 'Guardar'}
-                    </Button>
-                </div>
-            </form>
-        </Card>
+            {updateWorkspace.isError && (
+                <Alert variant="destructive">
+                    No se pudo actualizar el aula.
+                </Alert>
+            )}
+        </FormModal>
     );
 }
