@@ -23,6 +23,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { FormModal } from '../../components/ui/FormModal';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { workspaceRoles, workspaceRoleVariants } from './workspaceLabels';
@@ -43,6 +44,7 @@ export function WorkspaceMembers({ workspace, active }: WorkspaceMembersProps) {
     const queryClient = useQueryClient();
     const formId = useId();
     const leftWorkspace = useRef(false);
+    const [addOpen, setAddOpen] = useState(false);
     const [target, setTarget] = useState<Pick<Member, 'id' | 'name'> | null>(null);
     const isOwner = workspace.role === 'owner';
     const leaving = target !== null && target.id === user?.id;
@@ -92,8 +94,7 @@ export function WorkspaceMembers({ workspace, active }: WorkspaceMembersProps) {
 
     function handleAdd(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
-        const form = event.currentTarget;
-        const data = new FormData(form);
+        const data = new FormData(event.currentTarget);
         addMember.mutate({
             workspace: workspace.id,
             data: {
@@ -101,7 +102,7 @@ export function WorkspaceMembers({ workspace, active }: WorkspaceMembersProps) {
                 role: data.get('role') as MemberInputRole,
             },
         }, {
-            onSuccess: () => form.reset(),
+            onSuccess: () => setAddOpen(false),
         });
     }
 
@@ -150,29 +151,34 @@ export function WorkspaceMembers({ workspace, active }: WorkspaceMembersProps) {
 
     return (
         <div className="space-y-4">
-            {isOwner && (
-                <Card>
-                    <h2 className="text-lg font-semibold">Añadir miembro</h2>
-                    <form onSubmit={handleAdd} className="mt-4 grid gap-4">
-                        <div className="grid gap-4 @min-[32rem]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-                            <Input id={`${formId}-email`} name="email" label="Correo electrónico" type="email" required disabled={addMember.isPending} />
-                            <Select id={`${formId}-role`} name="role" label="Rol" defaultValue="" required disabled={addMember.isPending}>
-                                <option value="" disabled>Selecciona un rol</option>
-                                {Object.values(MemberInputRole).map((role) => (
-                                    <option key={role} value={role}>{workspaceRoles[role]}</option>
-                                ))}
-                            </Select>
-                        </div>
-                        {addError && <Alert variant="destructive">{addError}</Alert>}
-                        <Button type="submit" className="@min-[24rem]:justify-self-end" disabled={addMember.isPending}>
-                            {addMember.isPending ? 'Añadiendo...' : 'Añadir miembro'}
-                        </Button>
-                    </form>
-                </Card>
+            {isOwner && addOpen && (
+                <FormModal
+                    title="Añadir miembro"
+                    onSubmit={handleAdd}
+                    pending={addMember.isPending}
+                    onCancel={() => {
+                        addMember.reset();
+                        setAddOpen(false);
+                    }}
+                >
+                    <div className="grid gap-4 @min-[28rem]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                        <Input data-modal-focus id={`${formId}-email`} name="email" label="Correo electrónico" type="email" required disabled={addMember.isPending} />
+                        <Select id={`${formId}-role`} name="role" label="Rol" defaultValue="" required disabled={addMember.isPending}>
+                            <option value="" disabled>Selecciona un rol</option>
+                            {Object.values(MemberInputRole).map((role) => (
+                                <option key={role} value={role}>{workspaceRoles[role]}</option>
+                            ))}
+                        </Select>
+                    </div>
+                    {addError && <Alert variant="destructive">{addError}</Alert>}
+                </FormModal>
             )}
 
             <Card>
-                <h2 className="text-lg font-semibold">Miembros del workspace</h2>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="text-lg font-semibold">Miembros del workspace</h2>
+                    {isOwner && <Button onClick={() => setAddOpen(true)}>Añadir miembro</Button>}
+                </div>
                 {members.length === 0 ? (
                     <StateMessage className="mt-3">No hay miembros en este workspace.</StateMessage>
                 ) : (

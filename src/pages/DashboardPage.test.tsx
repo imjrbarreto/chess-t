@@ -208,7 +208,7 @@ test('displays statistics for all data and lists up to five accessible workspace
     await userEvent.setup().click(screen.getByRole('link', { name: 'Nueva sesión' }));
     expect(await screen.findByRole('heading', { name: 'Nueva sesión' })).toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Cancelar' }));
-    expect(screen.getByRole('button', { name: 'Crear sesión' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Crear sesión' })).toHaveFocus();
 });
 
 test('displays zero statistics when no data exists', async () => {

@@ -115,26 +115,28 @@ test('opens the workspace creation form', async () => {
         .toBeInTheDocument();
 });
 
-test('closes the workspace creation form when cancelled', async () => {
+test('closes workspace creation with Cancel, Escape or the close button and restores focus', async () => {
     const user = userEvent.setup();
-
     renderWithProviders(<App />, '/workspaces');
 
-    await user.click(
-        await screen.findByRole('button', {
-            name: 'Crear workspace',
-        })
-    );
+    const trigger = await screen.findByRole('button', { name: 'Crear workspace' });
+    const closeActions = [
+        () => user.keyboard('{Escape}'),
+        () => user.click(screen.getByRole('button', { name: 'Cancelar' })),
+        () => user.click(screen.getByRole('button', { name: 'Cerrar modal' })),
+    ];
 
-    expect(screen.getByLabelText('Nombre del workspace'))
-        .toBeInTheDocument();
-
-    await user.click(
-        screen.getByRole('button', { name: 'Cancelar' })
-    );
-
-    expect(screen.queryByLabelText('Nombre del workspace'))
-        .not.toBeInTheDocument();
+    for (const close of closeActions) {
+        await user.click(trigger);
+        expect(screen.getByRole('dialog', { name: 'Nuevo workspace' })).toBeInTheDocument();
+        const field = screen.getByLabelText('Nombre del workspace');
+        expect(field).toHaveFocus();
+        expect(field).toHaveValue('');
+        await user.type(field, 'Borrador');
+        await close();
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(trigger).toHaveFocus();
+    }
 });
 
 test('creates a workspace and updates the workspace list', async () => {

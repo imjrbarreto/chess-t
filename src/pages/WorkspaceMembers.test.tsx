@@ -59,14 +59,18 @@ test('adds a registered member and refreshes the member list', async () => {
     }));
 
     await user.click(await screen.findByRole('tab', { name: 'Miembros' }));
-    const email = await screen.findByLabelText('Correo electrónico');
+    const trigger = await screen.findByRole('button', { name: 'Añadir miembro' });
+    await user.click(trigger);
+    const form = within(screen.getByRole('dialog', { name: 'Añadir miembro' }));
+    const email = form.getByLabelText('Correo electrónico');
     await user.type(email, viewer.email);
     await user.selectOptions(screen.getByLabelText('Rol'), 'viewer');
-    await user.click(screen.getByRole('button', { name: 'Añadir miembro' }));
+    await user.click(form.getByRole('button', { name: 'Guardar' }));
 
     expect(await screen.findByText(viewer.name)).toBeInTheDocument();
     expect(submitted).toEqual({ email: viewer.email, role: 'viewer' });
-    await waitFor(() => expect(email).toHaveValue(''));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(trigger).toHaveFocus();
 });
 
 test('requires confirmation before removing a member and refreshes the list', async () => {
@@ -159,12 +163,16 @@ test('keeps the form and list available when member mutations return 403', async
         http.delete(`${membersUrl}/2`, () => new HttpResponse(null, { status: 403 })),
     );
     await user.click(await screen.findByRole('tab', { name: 'Miembros' }));
-    const email = await screen.findByLabelText('Correo electrónico');
+    const trigger = await screen.findByRole('button', { name: 'Añadir miembro' });
+    await user.click(trigger);
+    const form = within(screen.getByRole('dialog', { name: 'Añadir miembro' }));
+    const email = form.getByLabelText('Correo electrónico');
     await user.type(email, viewer.email);
     await user.selectOptions(screen.getByLabelText('Rol'), 'viewer');
-    await user.click(screen.getByRole('button', { name: 'Añadir miembro' }));
+    await user.click(form.getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('No tienes permiso para añadir miembros.');
     expect(email).toHaveValue(viewer.email);
+    await user.click(form.getByRole('button', { name: 'Cancelar' }));
 
     await user.click(screen.getByRole('button', { name: 'Eliminar a Luis' }));
     const dialog = within(screen.getByRole('dialog'));

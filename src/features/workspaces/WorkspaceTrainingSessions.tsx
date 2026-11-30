@@ -19,7 +19,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { ActionMenu } from '../../components/ui/ActionMenu';
 import { Input } from '../../components/ui/Input';
-import { Modal } from '../../components/ui/Modal';
+import { FormModal } from '../../components/ui/FormModal';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { Select } from '../../components/ui/Select';
 import { trainingCategoryLabels, trainingCategoryVariants } from '../training-sessions/trainingSessionLabels';
@@ -113,7 +113,7 @@ export function WorkspaceTrainingSessions({ workspace }: { workspace: Workspace 
             </div>
 
             {canLink && linkOpen && (
-                <Modal title="Vincular una sesión propia" pending={linkSession.isPending} onClose={() => {
+                <FormModal title="Vincular una sesión propia" pending={linkSession.isPending} disabled={!selected || !ownQuery.isSuccess} onSubmit={handleLink} submitLabel="Vincular sesión" pendingLabel="Vinculando..." onCancel={() => {
                     linkSession.reset();
                     setSelectedId('');
                     setLinkOpen(false);
@@ -125,24 +125,19 @@ export function WorkspaceTrainingSessions({ workspace }: { workspace: Workspace 
                     ) : available.length === 0 ? (
                         <p className="mt-3 text-sm text-muted">No tienes sesiones propias disponibles para vincular.</p>
                     ) : (
-                        <form onSubmit={handleLink} className="mt-4 grid gap-3 @min-[32rem]:grid-cols-[minmax(0,1fr)_auto] @min-[32rem]:items-end">
-                            <Select
-                                id={pickerId}
-                                label="Sesión propia"
-                                value={selected ? String(selected.id) : ''}
-                                onChange={(event) => setSelectedId(event.currentTarget.value)}
-                                required
-                                disabled={linkSession.isPending}
-                            >
-                                <option value="" disabled>Selecciona una sesión</option>
-                                {available.map((session) => (
-                                    <option key={session.id} value={session.id}>{session.title}</option>
-                                ))}
-                            </Select>
-                            <Button type="submit" disabled={!selected || linkSession.isPending}>
-                                {linkSession.isPending ? 'Vinculando...' : 'Vincular sesión'}
-                            </Button>
-                        </form>
+                        <Select
+                            id={pickerId}
+                            label="Sesión propia"
+                            value={selected ? String(selected.id) : ''}
+                            onChange={(event) => setSelectedId(event.currentTarget.value)}
+                            required
+                            disabled={linkSession.isPending}
+                        >
+                            <option value="" disabled>Selecciona una sesión</option>
+                            {available.map((session) => (
+                                <option key={session.id} value={session.id}>{session.title}</option>
+                            ))}
+                        </Select>
                     )}
                     {linkSession.isError && (
                         <Alert variant="destructive" className="mt-3">
@@ -153,7 +148,7 @@ export function WorkspaceTrainingSessions({ workspace }: { workspace: Workspace 
                                     : 'No se pudo vincular la sesión.'}
                         </Alert>
                     )}
-                </Modal>
+                </FormModal>
             )}
 
             {linked.length === 0 ? (

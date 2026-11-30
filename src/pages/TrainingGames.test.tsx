@@ -57,6 +57,8 @@ test('adds the original PGN and refreshes the owning and linked details', async 
         await user.click(form.getByRole('button', { name: 'Añadir partida' }));
         expect(screen.getByRole('button', { name: 'Añadiendo partida...' })).toBeDisabled();
         expect(input).toBeDisabled();
+        await user.keyboard('{Escape}');
+        expect(screen.getByRole('dialog', { name: 'Añadir partida' })).toBeInTheDocument();
     } finally {
         finish();
     }

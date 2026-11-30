@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { StateMessage } from '../components/ui/StateMessage';
 import { Link, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -15,6 +16,7 @@ import { TrainingSessionForm } from '../features/training-sessions/TrainingSessi
 import { trainingCategoryLabels, trainingCategoryVariants } from '../features/training-sessions/trainingSessionLabels';
 
 export function TrainingSessionsPage() {
+    const createButtonRef = useRef<HTMLButtonElement>(null);
     const queryClient = useQueryClient();
     const [searchParams, setSearchParams] = useSearchParams();
     const showCreateForm = searchParams.get('crear') === '1';
@@ -39,8 +41,8 @@ export function TrainingSessionsPage() {
         <div className="@container mx-auto max-w-6xl space-y-6 sm:space-y-8">
             <header className="grid gap-4 @min-[34rem]:flex @min-[34rem]:items-center @min-[34rem]:justify-between">
                 <h1 className="page-title">Sesiones de entrenamiento</h1>
-                {sessionsQuery.isSuccess && !showCreateForm && (
-                    <Button className="flex shrink-0 items-center justify-center gap-2" onClick={() => setShowCreateForm(true)}>
+                {sessionsQuery.isSuccess && (
+                    <Button ref={createButtonRef} className="flex shrink-0 items-center justify-center gap-2" onClick={() => setShowCreateForm(true)}>
                         <Plus size={18} aria-hidden="true" />
                         Crear sesión
                     </Button>
@@ -49,6 +51,7 @@ export function TrainingSessionsPage() {
 
             {sessionsQuery.isSuccess && showCreateForm && (
                 <TrainingSessionForm
+                    restoreFocusRef={createButtonRef}
                     onSave={(data) => createSession.mutate({ data }, {
                         onSuccess: () => setShowCreateForm(false),
                     })}

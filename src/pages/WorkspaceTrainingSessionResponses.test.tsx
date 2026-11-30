@@ -56,7 +56,8 @@ test('a student submits once and sees other responses after the list refreshes',
         }),
     );
 
-    const input = await screen.findByRole('textbox', { name: 'Tu respuesta' });
+    await user.click(await screen.findByRole('button', { name: 'Redactar respuesta' }));
+    const input = screen.getByRole('textbox', { name: 'Tu respuesta' });
     const submit = screen.getByRole('button', { name: 'Enviar respuesta' });
     expect(screen.getByText(/podrás consultar las demás respuestas después de enviar la tuya/i)).toBeVisible();
     expect(screen.queryByText(other.content)).not.toBeInTheDocument();
@@ -132,7 +133,8 @@ test.each([
         errors: { content: ['El contenido no es válido.'] },
     }, { status })));
 
-    const input = await screen.findByRole('textbox', { name: 'Tu respuesta' });
+    await user.click(await screen.findByRole('button', { name: 'Redactar respuesta' }));
+    const input = screen.getByRole('textbox', { name: 'Tu respuesta' });
     await user.type(input, 'Mi borrador');
     await user.click(screen.getByRole('button', { name: 'Enviar respuesta' }));
 

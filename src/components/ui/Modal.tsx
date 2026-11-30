@@ -1,12 +1,14 @@
-import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { Button } from './Button';
 
-export function Modal({ title, children, onClose, pending = false }: {
+export function Modal({ title, children, onClose, pending = false, restoreFocusRef }: {
     title: string;
     children: ReactNode;
     onClose: () => void;
     pending?: boolean;
+    restoreFocusRef?: RefObject<HTMLElement | null>;
 }) {
     const id = useId();
     const titleRef = useRef<HTMLHeadingElement>(null);
@@ -16,20 +18,32 @@ export function Modal({ title, children, onClose, pending = false }: {
         const dialog = dialogRef.current;
         if (!dialog) return;
         const trigger = document.activeElement;
+        const fallback = restoreFocusRef?.current;
         dialog.showModal();
         (dialog.querySelector<HTMLElement>('[data-modal-focus]') ?? titleRef.current)?.focus();
         return () => {
             dialog.close();
-            if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+            if (trigger instanceof HTMLElement && trigger !== document.body && trigger.isConnected) {
+                trigger.focus();
+            } else if (fallback?.isConnected) {
+                fallback.focus();
+            }
         };
-    }, []);
+    }, [restoreFocusRef]);
 
-    return (
+    useLayoutEffect(() => {
+        const dialog = dialogRef.current;
+        if (pending && dialog && !dialog.contains(document.activeElement)) {
+            titleRef.current?.focus();
+        }
+    }, [pending]);
+
+    return createPortal(
         <dialog
             ref={dialogRef}
             aria-labelledby={id}
             aria-modal="true"
-            className="fixed inset-0 z-30 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-xl border border-ink bg-surface p-4 text-foreground shadow-paper backdrop:bg-foreground/50 sm:p-6"
+            className="@container fixed inset-0 z-30 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-xl border border-ink bg-surface p-4 text-foreground shadow-paper backdrop:bg-foreground/50 sm:p-6"
             onCancel={event => {
                 event.preventDefault();
                 if (!pending) onClose();
@@ -48,6 +62,7 @@ export function Modal({ title, children, onClose, pending = false }: {
                 </Button>
             </header>
             {children}
-        </dialog>
+        </dialog>,
+        document.body,
     );
 }

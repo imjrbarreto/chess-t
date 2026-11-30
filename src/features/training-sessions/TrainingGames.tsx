@@ -13,6 +13,7 @@ import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { ActionMenu } from '../../components/ui/ActionMenu';
+import { FormModal } from '../../components/ui/FormModal';
 import { Modal } from '../../components/ui/Modal';
 
 const maxPgnLength = 50_000;
@@ -158,49 +159,43 @@ export function EditableTrainingGames({ sessionId, games }: { sessionId: number;
                 </Button>
             </TrainingGames>
             {addOpen && (
-                <Modal title="Añadir partida" pending={createGame.isPending} onClose={() => {
+                <FormModal title="Añadir partida" pending={createGame.isPending} onSubmit={handleSubmit} submitLabel="Añadir partida" pendingLabel="Añadiendo partida..." onCancel={() => {
                     setPgn('');
                     setValidationError(undefined);
                     createGame.reset();
                     setAddOpen(false);
                 }}>
-                    <form className="grid gap-3" onSubmit={handleSubmit}>
-                        <div className="flex flex-col gap-1.5">
-                            <label htmlFor={inputId} className="text-sm font-medium">PGN</label>
-                            <textarea
-                                data-modal-focus
-                                id={inputId}
-                                name="pgn"
-                                rows={5}
-                                value={pgn}
-                                disabled={isPending}
-                                aria-invalid={Boolean(pgnError)}
-                                aria-describedby={pgnError ? `${inputId}-error` : undefined}
-                                className="ui-field resize-y"
-                                onChange={(event) => {
-                                    setPgn(event.target.value);
-                                    setValidationError(undefined);
-                                    if (createGame.isError) createGame.reset();
-                                }}
-                            />
-                            {pgnError && (
-                                <p id={`${inputId}-error`} role="alert" className="text-sm text-destructive">{pgnError}</p>
-                            )}
-                        </div>
-
-                        {createGame.isError && response?.status !== 422 && (
-                            <Alert variant="destructive">
-                                {response?.status === 403
-                                    ? 'No tienes permiso para añadir partidas a esta sesión.'
-                                    : 'No se pudo añadir la partida.'}
-                            </Alert>
+                    <div className="flex flex-col gap-1.5">
+                        <label htmlFor={inputId} className="text-sm font-medium">PGN</label>
+                        <textarea
+                            data-modal-focus
+                            id={inputId}
+                            name="pgn"
+                            rows={5}
+                            value={pgn}
+                            disabled={isPending}
+                            aria-invalid={Boolean(pgnError)}
+                            aria-describedby={pgnError ? `${inputId}-error` : undefined}
+                            className="ui-field resize-y"
+                            onChange={(event) => {
+                                setPgn(event.target.value);
+                                setValidationError(undefined);
+                                if (createGame.isError) createGame.reset();
+                            }}
+                        />
+                        {pgnError && (
+                            <p id={`${inputId}-error`} role="alert" className="text-sm text-destructive">{pgnError}</p>
                         )}
+                    </div>
 
-                        <Button type="submit" className="@min-[22rem]:justify-self-end" disabled={isPending}>
-                            {createGame.isPending ? 'Añadiendo partida...' : 'Añadir partida'}
-                        </Button>
-                    </form>
-                </Modal>
+                    {createGame.isError && response?.status !== 422 && (
+                        <Alert variant="destructive">
+                            {response?.status === 403
+                                ? 'No tienes permiso para añadir partidas a esta sesión.'
+                                : 'No se pudo añadir la partida.'}
+                        </Alert>
+                    )}
+                </FormModal>
             )}
 
             {gameToDelete && (
