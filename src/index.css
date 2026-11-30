@@ -109,3 +109,40 @@
         @apply inline-flex min-h-10 items-center gap-2 text-sm font-bold text-primary hover:underline;
     }
 }
+
+@layer components {
+    .study-layout,
+    .study-playback-grid {
+        @apply grid min-w-0 gap-3;
+    }
+
+    .study-playback {
+        @apply min-w-0;
+    }
+
+    .study-game-list,
+    .study-notation-list {
+        max-block-size: 18rem;
+    }
+
+    @media (width >= 48rem) and (orientation: landscape), (width >= 64rem) {
+        .study-playback-grid {
+            grid-template-columns: minmax(0, 1.7fr) minmax(14rem, 1fr);
+        }
+
+        .study-board {
+            max-inline-size: clamp(16rem, calc(100dvh - 19rem), 48rem);
+        }
+    }
+
+    @media (width >= 64rem) {
+        .study-layout {
+            grid-template-columns: clamp(10.5rem, 17vw, 17rem) minmax(0, 1fr);
+        }
+
+        .study-game-list,
+        .study-notation-list {
+            max-block-size: clamp(13rem, calc(100dvh - 23rem), 37rem);
+        }
+    }
+}

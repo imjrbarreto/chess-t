@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useMatch } from 'react-router';
 import { BookOpen, CalendarDays, ChevronDown, House, Layers, LogOut, Menu, UserRound } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
 import { Brand } from '../components/Brand';
@@ -15,6 +15,9 @@ const navigation = [
 
 export function AppLayout() {
     const { user, logout, isLoggingOut, logoutFailed } = useAuth();
+    const ownStudy = useMatch('/training-sessions/:id');
+    const linkedStudy = useMatch('/workspaces/:workspaceId/training-sessions/:sessionId');
+    const study = Boolean(ownStudy || linkedStudy);
     const [menuOpen, setMenuOpen] = useState(false);
     const [userMenuOpen, setUserMenuOpen] = useState(false);
     const menuButton = useRef<HTMLButtonElement>(null);
@@ -48,7 +51,7 @@ export function AppLayout() {
                     variant="secondary"
                     className="px-2.5 lg:hidden"
                     aria-label="Menú"
-                    aria-controls="app-sidebar"
+                    aria-controls={study ? "study-navigation" : "app-sidebar"}
                     aria-expanded={menuOpen}
                     onClick={() => {
                         setMenuOpen(!menuOpen);
@@ -96,8 +99,19 @@ export function AppLayout() {
                 </div>
             </header>
 
+            {study && (
+                <nav id="study-navigation" aria-label="Navegación de estudio" hidden={!menuOpen} className="border-b border-ink bg-surface p-3 lg:hidden">
+                    {navigation.map(({ to, label, shortLabel, Icon }) => (
+                        <NavLink key={to} to={to} className="ui-nav-link" onClick={handleNavigate}>
+                            <Icon size={18} aria-hidden="true" />
+                            {shortLabel ?? label}
+                        </NavLink>
+                    ))}
+                </nav>
+            )}
+
             <div className="flex flex-1 flex-col lg:flex-row">
-                <aside
+                {!study && <aside
                     id="app-sidebar"
                     className={`${menuOpen ? 'block' : 'hidden'} relative border-b border-ink bg-surface/45 p-4 lg:block lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0`}
                 >
@@ -119,9 +133,9 @@ export function AppLayout() {
                             </NavLink>
                         ))}
                     </nav>
-                </aside>
+                </aside>}
 
-                <main id="contenido" ref={main} tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 sm:p-7 xl:p-9">
+                <main id="contenido" ref={main} tabIndex={-1} className={study ? "min-w-0 flex-1 px-3 py-3 sm:px-5" : "min-w-0 flex-1 px-4 py-6 sm:p-7 xl:p-9"}>
                     {logoutFailed && (
                         <Alert className="mb-4" variant="destructive">
                             No se pudo cerrar la sesión. Inténtalo de nuevo.

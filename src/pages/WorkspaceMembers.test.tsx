@@ -35,8 +35,8 @@ function renderWorkspace(role: WorkspaceRole = 'owner', members: Member[] = [own
 
 test('switches tabs with the keyboard and lists the owner and members with their roles', async () => {
     const { user } = renderWorkspace();
-    const general = await screen.findByRole('tab', { name: 'General', selected: true });
-    general.focus();
+    const sessions = await screen.findByRole('tab', { name: 'Sesiones', selected: true });
+    sessions.focus();
     await user.keyboard('{ArrowRight}{Enter}');
 
     expect(screen.getByRole('tab', { name: 'Miembros', selected: true })).toHaveFocus();

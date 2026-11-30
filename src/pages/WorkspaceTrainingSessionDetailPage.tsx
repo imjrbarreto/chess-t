@@ -3,10 +3,8 @@ import { isAxiosError } from 'axios';
 import { Link, useParams } from 'react-router';
 import { useGetWorkspaceTrainingSession } from '../api/generated/workspace-training-sessions/workspace-training-sessions';
 import { Alert } from '../components/ui/Alert';
-import { Badge } from '../components/ui/Badge';
-import { Card } from '../components/ui/Card';
 import { TrainingGames } from '../features/training-sessions/TrainingGames';
-import { trainingCategoryLabels, trainingCategoryVariants } from '../features/training-sessions/trainingSessionLabels';
+import { StudyHeader } from '../features/training-sessions/StudyHeader';
 import { WorkspaceTrainingSessionExport } from '../features/workspaces/WorkspaceTrainingSessionExport';
 import { WorkspaceTrainingSessionResponses } from '../features/workspaces/WorkspaceTrainingSessionResponses';
 
@@ -33,37 +31,14 @@ function WorkspaceTrainingSession({ workspaceId, sessionId }: { workspaceId: num
         );
     }
 
-    const { title, category, description, resource, games } = sessionQuery.data.data;
+    const session = sessionQuery.data.data;
 
     return (
         <>
-            <Card className="space-y-5">
-                <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,auto)] sm:items-start">
-                    <div>
-                        <h1 className="page-title">{title}</h1>
-                        <Badge className="mt-3" variant={trainingCategoryVariants[category]}>
-                            {trainingCategoryLabels[category]}
-                        </Badge>
-                    </div>
-                    <WorkspaceTrainingSessionExport key={`${workspaceId}/${sessionId}`} workspaceId={workspaceId} sessionId={sessionId} />
-                </div>
-
-                <dl className="grid gap-4 text-sm">
-                    <div>
-                        <dt className="font-semibold">Descripción</dt>
-                        <dd className="mt-1 wrap-anywhere whitespace-pre-wrap text-muted">{description || 'Sin descripción'}</dd>
-                    </div>
-                    <div>
-                        <dt className="font-semibold">Recurso</dt>
-                        <dd className="mt-1 wrap-anywhere text-muted">
-                            {resource && /^https?:\/\//i.test(resource) ? (
-                                <a href={resource} className="text-primary underline underline-offset-2">{resource}</a>
-                            ) : resource || 'Sin recurso'}
-                        </dd>
-                    </div>
-                </dl>
-            </Card>
-            <TrainingGames games={games} />
+            <StudyHeader session={session} actions={
+                <WorkspaceTrainingSessionExport key={`${workspaceId}/${sessionId}`} workspaceId={workspaceId} sessionId={sessionId} />
+            } />
+            <TrainingGames games={session.games} allowEngine />
             <WorkspaceTrainingSessionResponses workspaceId={workspaceId} sessionId={sessionId} />
         </>
     );
@@ -77,12 +52,12 @@ export function WorkspaceTrainingSessionDetailPage() {
     const validSession = Number.isSafeInteger(sessionId) && sessionId > 0;
 
     return (
-        <div className="mx-auto max-w-6xl space-y-6">
+        <div className="@container mx-auto max-w-[110rem] space-y-3">
             <Link to={validWorkspace ? `/workspaces/${workspaceId}?tab=sessions` : '/workspaces'} className={backLinkClass}>
                 {validWorkspace ? 'Volver a sesiones del workspace' : 'Volver a workspaces'}
             </Link>
             {validWorkspace && validSession
-                ? <WorkspaceTrainingSession workspaceId={workspaceId} sessionId={sessionId} />
+                ? <WorkspaceTrainingSession key={`${workspaceId}/${sessionId}`} workspaceId={workspaceId} sessionId={sessionId} />
                 : <Alert variant="destructive">{validWorkspace ? 'Sesión inválida.' : 'Workspace inválido.'}</Alert>}
         </div>
     );

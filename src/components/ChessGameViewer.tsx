@@ -1,12 +1,13 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import type { Move } from 'chess.js';
-import { ArrowDownUp, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowDownUp, Cpu, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Chessboard } from 'react-chessboard';
 import { useStockfish } from '../hooks/useStockfish';
 import { StockfishAnalysis, StockfishEvaluationBar } from './StockfishAnalysis';
 import { Alert } from './ui/Alert';
 import { Button } from './ui/Button';
+import { Card } from './ui/Card';
 
 function readGame(pgn: string) {
     if (!pgn.trim()) return undefined;
@@ -63,12 +64,12 @@ function MoveList({ moves, ply, onSelect }: { moves: Move[]; ply: number; onSele
 
     return (
         <div role="table" aria-label="Línea principal" className="ui-table">
-            <div role="row" className="grid grid-cols-[3rem_repeat(2,minmax(0,1fr))] overflow-y-auto bg-paper font-mono text-xs font-semibold [scrollbar-gutter:stable]">
+            <div role="row" className="grid grid-cols-[3rem_repeat(2,minmax(0,1fr))] overflow-y-auto bg-rose-paper font-mono text-xs font-semibold [scrollbar-gutter:stable]">
                 <span role="columnheader" className="py-2 text-center">N.º</span>
                 <span role="columnheader" className="px-3 py-2">Blancas</span>
                 <span role="columnheader" className="px-3 py-2">Negras</span>
             </div>
-            <div ref={list} role="rowgroup" className="max-h-72 overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]">
+            <div ref={list} role="rowgroup" className="study-notation-list overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]">
                 {rows.map(({ number, w, b }) => (
                     <div role="row" key={number} className="grid grid-cols-[3rem_repeat(2,minmax(0,1fr))] items-center border-t border-border">
                         <span role="cell" className="text-center tabular-nums text-muted">{number}.</span>
@@ -95,13 +96,13 @@ function MoveList({ moves, ply, onSelect }: { moves: Move[]; ply: number; onSele
     );
 }
 
-type ViewerProps = { pgn: string; allowEngine?: boolean };
+type ViewerProps = { pgn: string; allowEngine?: boolean; study?: boolean };
 
-export function ChessGameViewer({ pgn, allowEngine }: ViewerProps) {
-    return <GamePlayback key={pgn} pgn={pgn} allowEngine={allowEngine} />;
+export function ChessGameViewer({ pgn, allowEngine, study }: ViewerProps) {
+    return <GamePlayback key={pgn} pgn={pgn} allowEngine={allowEngine} study={study} />;
 }
 
-function GamePlayback({ pgn, allowEngine = false }: ViewerProps) {
+function GamePlayback({ pgn, allowEngine = false, study = false }: ViewerProps) {
     const boardId = useId();
     const game = useMemo(() => readGame(pgn), [pgn]);
     const [ply, setPly] = useState(0);
@@ -126,73 +127,76 @@ function GamePlayback({ pgn, allowEngine = false }: ViewerProps) {
     ];
 
     return (
-        <div data-chess-game-viewer className="@container min-w-0">
-            <div className="grid min-w-0 items-start gap-4 @min-[40rem]:grid-cols-[minmax(0,3fr)_minmax(15rem,2fr)]">
-                <div className="mx-auto w-full min-w-0 max-w-lg space-y-2">
-                    <div className={`grid ${allowEngine ? 'grid-cols-[1rem_minmax(0,1fr)] gap-1.5' : 'grid-cols-1'}`}>
-                        {allowEngine && (
-                            <div className="relative">
-                                {analysisEnabled && (
+        <div data-chess-game-viewer className={study ? 'study-playback' : '@container min-w-0'}>
+            <div className={study ? 'study-playback-grid' : 'grid min-w-0 items-start gap-4 @min-[40rem]:grid-cols-[minmax(0,3fr)_minmax(15rem,2fr)]'}>
+                <Card className={study ? 'p-3! xl:p-4!' : 'mx-auto w-full max-w-lg p-3 sm:p-4'}>
+                    <div className={study ? 'study-board mx-auto space-y-3' : 'space-y-3'}>
+                        <div className={`grid ${analysisEnabled ? 'grid-cols-[0.75rem_minmax(0,1fr)] gap-1.5' : 'grid-cols-1'}`}>
+                            {analysisEnabled && (
+                                <div className="relative">
                                     <StockfishEvaluationBar score={engine.analysis?.score} orientation={orientation} />
-                                )}
-                            </div>
-                        )}
-                        <div className="relative aspect-square w-full min-w-0 overflow-hidden rounded-lg border border-ink">
-                            <div className="absolute inset-0">
-                                <Chessboard options={{
-                                    id: boardId,
-                                    position,
-                                    boardOrientation: orientation,
-                                    allowDragging: false,
-                                    allowDrawingArrows: false,
-                                    lightSquareStyle: { backgroundColor: 'var(--color-board-light)' },
-                                    darkSquareStyle: { backgroundColor: 'var(--color-board-dark)' },
-                                }} />
+                                </div>
+                            )}
+                            <div className="relative aspect-square w-full min-w-0 overflow-hidden rounded-lg border border-ink">
+                                <div className="absolute inset-0">
+                                    <Chessboard options={{
+                                        id: boardId,
+                                        position,
+                                        boardOrientation: orientation,
+                                        allowDragging: false,
+                                        allowDrawingArrows: false,
+                                        lightSquareStyle: { backgroundColor: 'var(--color-board-light)' },
+                                        darkSquareStyle: { backgroundColor: 'var(--color-board-dark)' },
+                                    }} />
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div role="group" aria-label="Controles del tablero" className="grid grid-cols-5 gap-1.5">
-                        {navigation.map(({ label, icon: Icon, target }) => (
+                        <div role="group" aria-label="Controles del tablero" className="grid grid-cols-5 gap-1.5">
+                            {navigation.map(({ label, icon: Icon, target }) => (
+                                <Button
+                                    key={label}
+                                    variant="secondary"
+                                    className="flex min-h-11 items-center justify-center px-0!"
+                                    aria-label={label}
+                                    title={label}
+                                    onClick={() => setPly(target)}
+                                    disabled={ply === target}
+                                >
+                                    <Icon size={20} aria-hidden="true" />
+                                </Button>
+                            ))}
                             <Button
-                                key={label}
-                                variant="secondary"
+                                variant={orientation === 'black' ? 'primary' : 'secondary'}
                                 className="flex min-h-11 items-center justify-center px-0!"
-                                aria-label={label}
-                                title={label}
-                                onClick={() => setPly(target)}
-                                disabled={ply === target}
+                                aria-label="Girar tablero"
+                                title="Girar tablero"
+                                onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
+                                aria-pressed={orientation === 'black'}
                             >
-                                <Icon size={20} aria-hidden="true" />
+                                <ArrowDownUp size={20} aria-hidden="true" />
                             </Button>
-                        ))}
-                        <Button
-                            variant={orientation === 'black' ? 'primary' : 'secondary'}
-                            className="flex min-h-11 items-center justify-center px-0!"
-                            aria-label="Girar tablero"
-                            title="Girar tablero"
-                            onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
-                            aria-pressed={orientation === 'black'}
-                        >
-                            <ArrowDownUp size={20} aria-hidden="true" />
-                        </Button>
+                        </div>
                     </div>
-                </div>
+                </Card>
 
-                <div className="min-w-0 space-y-3">
+                <Card role="region" aria-label="Análisis de la partida" className="min-w-0 space-y-3 p-3! xl:p-4!">
                     {allowEngine && (
                         <Button
                             variant={analysisEnabled ? 'primary' : 'secondary'}
-                            className="min-h-11 w-full"
+                            className="min-h-11 w-full justify-between"
                             aria-pressed={analysisEnabled}
                             onClick={() => setEngineEnabled((enabled) => !enabled)}
                         >
-                            Motor Stockfish
+                            <span className="flex items-center gap-2"><Cpu size={18} aria-hidden="true" /> Motor Stockfish</span>
+                            <span aria-hidden="true" className={`flex h-5 w-9 shrink-0 items-center rounded-full border border-current p-0.5 ${analysisEnabled ? 'justify-end' : 'justify-start'}`}>
+                                <span className="size-3 rounded-full bg-current" />
+                            </span>
                         </Button>
                     )}
                     {analysisEnabled && <StockfishAnalysis fen={position} {...engine} />}
                     <MoveList moves={moves} ply={ply} onSelect={setPly} />
-                </div>
+                </Card>
             </div>
         </div>
     );

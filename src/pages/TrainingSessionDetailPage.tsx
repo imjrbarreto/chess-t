@@ -13,13 +13,11 @@ import {
 } from '../api/generated/training-sessions/training-sessions';
 import type { TrainingSessionDetailResource, TrainingSessionList } from '../api/generated/models';
 import { Alert } from '../components/ui/Alert';
-import { Badge } from '../components/ui/Badge';
-import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
+import { ActionMenu } from '../components/ui/ActionMenu';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EditableTrainingGames } from '../features/training-sessions/TrainingGames';
 import { TrainingSessionForm } from '../features/training-sessions/TrainingSessionForm';
-import { trainingCategoryLabels, trainingCategoryVariants } from '../features/training-sessions/trainingSessionLabels';
+import { StudyHeader } from '../features/training-sessions/StudyHeader';
 
 function getStatus(error: unknown) {
     return isAxiosError(error) ? error.response?.status : undefined;
@@ -87,7 +85,6 @@ function TrainingSessionDetail({ id }: { id: number }) {
     }
 
     const { data: session } = sessionQuery.data;
-    const { resource } = session;
     const deleteStatus = getStatus(deleteSession.error);
     const deleteError = deleteSession.isError
         ? deleteStatus === 409
@@ -99,47 +96,12 @@ function TrainingSessionDetail({ id }: { id: number }) {
 
     return (
         <>
-            <Card className="space-y-5">
-                <div className="grid gap-5 @min-[48rem]:grid-cols-[minmax(0,1fr)_auto] @min-[48rem]:items-start">
-                    <div className="min-w-0">
-                        <h1 className="page-title">
-                            {session.title}
-                        </h1>
-                        <Badge className="mt-3" variant={trainingCategoryVariants[session.category]}>{trainingCategoryLabels[session.category]}</Badge>
-                    </div>
-
-                    <div className="grid gap-2 @min-[29rem]:flex @min-[29rem]:flex-wrap">
-                        <Button variant="secondary" className="flex items-center justify-center gap-2" onClick={() => setShowEditForm(true)}>
-                            <Pencil size={18} aria-hidden="true" />
-                            Editar sesión
-                        </Button>
-                        <Button
-                            variant="destructive"
-                            className="flex items-center justify-center gap-2"
-                            disabled={updateSession.isPending}
-                            onClick={() => setShowDeleteDialog(true)}
-                        >
-                            <Trash2 size={18} aria-hidden="true" />
-                            Eliminar sesión
-                        </Button>
-                    </div>
-                </div>
-
-                <dl className="grid gap-4 text-sm">
-                    <div>
-                        <dt className="font-semibold">Descripción</dt>
-                        <dd className="mt-1 wrap-anywhere whitespace-pre-wrap text-muted">{session.description || 'Sin descripción'}</dd>
-                    </div>
-                    <div>
-                        <dt className="font-semibold">Recurso</dt>
-                        <dd className="mt-1 wrap-anywhere text-muted">
-                            {resource && /^https?:\/\//i.test(resource) ? (
-                                <a href={resource} className="text-primary underline underline-offset-2">{resource}</a>
-                            ) : resource || 'Sin recurso'}
-                        </dd>
-                    </div>
-                </dl>
-            </Card>
+            <StudyHeader session={session} actions={
+                <ActionMenu label="Acciones de la sesión" actions={[
+                    { label: 'Editar sesión', Icon: Pencil, run: () => setShowEditForm(true) },
+                    { label: 'Eliminar sesión', Icon: Trash2, destructive: true, disabled: updateSession.isPending, run: () => setShowDeleteDialog(true) },
+                ]} />
+            } />
 
             {showEditForm && (
                 <TrainingSessionForm
@@ -186,7 +148,7 @@ export function TrainingSessionDetailPage() {
     const validId = Number.isSafeInteger(sessionId) && sessionId > 0;
 
     return (
-        <div className="@container mx-auto max-w-6xl space-y-6">
+        <div className="@container mx-auto max-w-[110rem] space-y-3">
             <Link to="/training-sessions" className="panel-link">
                 Volver a sesiones
             </Link>
