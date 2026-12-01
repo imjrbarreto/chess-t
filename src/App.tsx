@@ -1,8 +1,9 @@
-import { Navigate, Route, Routes } from 'react-router';
+import { Route, Routes } from 'react-router';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
 import { DashboardPage } from './pages/DashboardPage';
+import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { WorkspacesPage } from './pages/WorkspacesPage';
@@ -14,7 +15,7 @@ import { TrainingSessionDetailPage } from './pages/TrainingSessionDetailPage';
 function App() {
     return (
         <Routes>
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/" element={<LandingPage />} />
 
             <Route element={<AuthLayout />}>
                 <Route path="/login" element={<LoginPage />} />

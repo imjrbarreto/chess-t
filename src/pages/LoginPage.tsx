@@ -42,9 +42,6 @@ export function LoginPage() {
     }
 
     const errorStatus = isAxiosError(login.error) ? login.error.response?.status : undefined;
-
-	console.log('Error status:', errorStatus);
-	console.log('Axios error:', isAxiosError(login.error));
     
 	return (
         <Card>

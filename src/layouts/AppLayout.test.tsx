@@ -35,6 +35,7 @@ test('renders the dashboard inside the authenticated layout with an active navig
 
     expect(within(header).getByText('EloMetrics')).toBeInTheDocument();
     expect(within(header).getByRole('button', { name: 'Menú de usuario' })).toHaveTextContent('TU');
+    expect(within(header).queryByRole('navigation', { hidden: true })).not.toBeInTheDocument();
 
     const sidebar = screen.getByRole('complementary');
     const navigation = within(sidebar).getByRole('navigation', {
@@ -50,6 +51,47 @@ test('renders the dashboard inside the authenticated layout with an active navig
         name: 'Hola, Test User',
         level: 1,
     })).toBeInTheDocument();
+});
+
+test.each([
+    '/training-sessions/1',
+    '/workspaces/1/training-sessions/2',
+])('keeps desktop and mobile navigation available in study mode at %s', async (path) => {
+    const user = userEvent.setup();
+
+    renderWithProviders(
+        <Routes>
+            <Route element={<ProtectedRoute />}>
+                <Route element={<AppLayout />}>
+                    <Route path={path} element={<h1>Estudio</h1>} />
+                    <Route path="/dashboard" element={<h1>Dashboard</h1>} />
+                </Route>
+            </Route>
+        </Routes>,
+        path,
+    );
+
+    const header = await screen.findByRole('banner');
+    const topNavigation = within(header).getByRole('navigation', { name: 'Navegación superior' });
+    expect(topNavigation).toHaveClass('hidden', 'lg:flex');
+    expect(within(topNavigation).getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/dashboard');
+    expect(within(header).getByRole('button', { name: 'Menú de usuario' })).toBeInTheDocument();
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+
+    const menu = within(header).getByRole('button', { name: 'Menú' });
+    expect(screen.queryByRole('navigation', { name: 'Navegación de estudio' })).not.toBeInTheDocument();
+
+    await user.click(menu);
+
+    const mobileNavigation = screen.getByRole('navigation', { name: 'Navegación de estudio' });
+    expect(mobileNavigation).toHaveClass('lg:hidden');
+    expect(menu).toHaveAttribute('aria-controls', mobileNavigation.id);
+    expect(menu).toHaveAttribute('aria-expanded', 'true');
+
+    await user.click(within(mobileNavigation).getByRole('link', { name: 'Inicio' }));
+
+    expect(menu).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
 });
 
 test('opens the mobile menu and closes it with Escape or after navigating', async () => {
