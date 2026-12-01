@@ -65,14 +65,16 @@ export function AppLayout() {
                     <Brand />
                 </Link>
 
-                <nav aria-label="Navegación superior" className="hidden items-center gap-2 px-5 lg:flex">
-                    {navigation.map(({ to, label, Icon }) => (
-                        <NavLink key={to} to={to} className="ui-nav-link" onClick={handleNavigate}>
-                            <Icon size={18} aria-hidden="true" />
-                            {label}
-                        </NavLink>
-                    ))}
-                </nav>
+                {study && (
+                    <nav aria-label="Navegación superior" className="hidden items-center gap-2 px-5 lg:flex">
+                        {navigation.map(({ to, label, Icon }) => (
+                            <NavLink key={to} to={to} className="ui-nav-link" onClick={handleNavigate}>
+                                <Icon size={18} aria-hidden="true" />
+                                {label}
+                            </NavLink>
+                        ))}
+                    </nav>
+                )}
 
                 <div className="ml-auto lg:pr-6">
                     <Dropdown

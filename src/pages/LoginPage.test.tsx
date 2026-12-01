@@ -39,7 +39,6 @@ test('renders the login form', () => {
 test('displays an error when credentials are invalid', async () => {
     server.use(
       http.post(`${import.meta.env.VITE_API_URL}/login`, () => {
-          console.log('MSW: petición interceptada');
 
           return HttpResponse.json(
               { message: 'Invalid credentials.' },
